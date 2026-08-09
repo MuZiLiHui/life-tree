@@ -40,3 +40,10 @@ export const LifeEventSchema = z.object({
   description: z.string().max(400).optional().or(z.literal("")),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 })
+
+export const WeeklyGoalSchema = z.object({
+  targetSleepHours: z.number().min(0).max(84),
+  targetSportMinutes: z.number().int().min(0).max(3000),
+  targetReadingMinutes: z.number().int().min(0).max(3000),
+  targetWealthActions: z.number().int().min(0).max(21),
+})

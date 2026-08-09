@@ -1,5 +1,5 @@
-import type { DailyGrowth as PrismaDailyGrowth, LifeEvent as PrismaLifeEvent, Tree as PrismaTree, TreeAsset as PrismaTreeAsset, TreeDNA as PrismaTreeDNA, TreeLog as PrismaTreeLog, TreeStats as PrismaTreeStats, User as PrismaUser } from "@prisma/client"
-import type { DailyGrowth, LifeEvent, LifeTree, TreeAsset, TreeDNA, TreeLog, TreeStats, UserProfile } from "./types"
+import type { DailyGrowth as PrismaDailyGrowth, LifeEvent as PrismaLifeEvent, Tree as PrismaTree, TreeAsset as PrismaTreeAsset, TreeDNA as PrismaTreeDNA, TreeLog as PrismaTreeLog, TreeStats as PrismaTreeStats, User as PrismaUser, WeeklyGoal as PrismaWeeklyGoal } from "@prisma/client"
+import type { DailyGrowth, LifeEvent, LifeTree, TreeAsset, TreeDNA, TreeLog, TreeStats, UserProfile, WeeklyGoal } from "./types"
 
 export function mapUser(user: PrismaUser): UserProfile {
   return {
@@ -108,6 +108,20 @@ export function mapLifeEvent(event: PrismaLifeEvent): LifeEvent {
     date: toDateOnly(event.date),
     treeEffect: isObject(event.treeEffect) ? event.treeEffect : undefined,
     createdAt: event.createdAt.toISOString(),
+  }
+}
+
+export function mapWeeklyGoal(goal: PrismaWeeklyGoal): WeeklyGoal {
+  return {
+    id: goal.id,
+    treeId: goal.treeId,
+    weekStart: toDateOnly(goal.weekStart),
+    targetSleepHours: goal.targetSleepHours,
+    targetSportMinutes: goal.targetSportMinutes,
+    targetReadingMinutes: goal.targetReadingMinutes,
+    targetWealthActions: goal.targetWealthActions,
+    createdAt: goal.createdAt.toISOString(),
+    updatedAt: goal.updatedAt.toISOString(),
   }
 }
 

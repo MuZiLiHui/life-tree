@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { DailyGrowthForm, type GrowthMetrics } from "@/components/daily-growth/daily-growth-form"
+import { WeeklyGoalPanel } from "@/components/goals/weekly-goal-panel"
 import { LifeEventPanel } from "@/components/life-events/life-event-panel"
 import { GrowthHistoryPanel } from "@/components/growth/growth-history-panel"
 import { GrowthSummaryPanel } from "@/components/growth/growth-summary-panel"
@@ -12,7 +13,7 @@ import { LifeTreeScene } from "@/components/tree/life-tree-scene"
 import { TreeHUD } from "@/components/tree/tree-hud"
 import { TreeSpiritPanel } from "@/components/tree/tree-spirit-panel"
 import type { TreeRenderData } from "@/lib/life-tree/render"
-import type { DailyGrowth, GrowthSummary, LifeEvent, LifeEventType, TreeLog, UserProfile } from "@/lib/life-tree/types"
+import type { DailyGrowth, GrowthSummary, LifeEvent, LifeEventType, TreeLog, UserProfile, WeeklyGoalInput, WeeklyGoalState } from "@/lib/life-tree/types"
 
 type RenderResponse = ({ needsOnboarding: false } & TreeRenderData) | { needsOnboarding: true; step: "profile" | "tree" }
 
@@ -47,6 +48,7 @@ export function LifeTreeApp() {
   const [growthItems, setGrowthItems] = useState<DailyGrowth[]>([])
   const [growthSummary, setGrowthSummary] = useState<GrowthSummary | null>(null)
   const [growthCalendarItems, setGrowthCalendarItems] = useState<DailyGrowth[]>([])
+  const [weeklyGoal, setWeeklyGoal] = useState<WeeklyGoalState | null>(null)
   const [activeTab, setActiveTab] = useState<SideTab>("growth")
   const today = useMemo(() => new Date().toISOString().slice(0, 10), [])
   const [selectedDate, setSelectedDate] = useState(today)
@@ -67,11 +69,12 @@ export function LifeTreeApp() {
       setRenderData(treeRender)
     }
 
-    const [logsJson, selectedGrowthJson, growthHistoryJson, growthCalendarJson, userJson, lifeEventsJson] = await Promise.all([
+    const [logsJson, selectedGrowthJson, growthHistoryJson, growthCalendarJson, weeklyGoalJson, userJson, lifeEventsJson] = await Promise.all([
       fetchOptionalJson<{ items: TreeLog[] }>("/api/v1/tree/logs?limit=20"),
       fetchOptionalJson<{ item: DailyGrowth | null }>(`/api/v1/daily-growth?date=${selectedDate}`),
       fetchOptionalJson<{ items: DailyGrowth[]; summary: GrowthSummary }>("/api/v1/daily-growth?days=7"),
       fetchOptionalJson<{ items: DailyGrowth[]; summary: GrowthSummary }>("/api/v1/daily-growth?days=30"),
+      fetchOptionalJson<{ state: WeeklyGoalState | null }>("/api/v1/weekly-goal"),
       fetchOptionalJson<{ user: UserProfile | null }>("/api/v1/me"),
       fetchOptionalJson<{ items: LifeEvent[] }>("/api/v1/life-events?limit=20"),
     ])
@@ -84,6 +87,7 @@ export function LifeTreeApp() {
       setGrowthSummary(growthHistoryJson.summary ?? null)
     }
     if (growthCalendarJson) setGrowthCalendarItems(growthCalendarJson.items ?? [])
+    if (weeklyGoalJson) setWeeklyGoal(weeklyGoalJson.state)
     if (lifeEventsJson) setLifeEvents(lifeEventsJson.items ?? [])
   }
 
@@ -178,6 +182,33 @@ export function LifeTreeApp() {
     setSubmitting(false)
   }
 
+  async function handleSaveWeeklyGoal(input: WeeklyGoalInput) {
+    setSubmitting(true)
+    setStatus("正在更新本周目标。")
+
+    try {
+      const response = await fetch("/api/v1/weekly-goal", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      })
+      const payload = await response.json()
+
+      if (!response.ok) {
+        setStatus(payload.error?.message ?? "本周目标暂时无法保存。", "error")
+        return
+      }
+
+      setWeeklyGoal(payload.state)
+      await refresh()
+      setStatus("本周目标已更新。", "success")
+    } catch {
+      setStatus("本周目标保存失败，请稍后再试。", "error")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   async function handleLifeEventUpdate(id: string, input: { eventType: LifeEventType; title: string; description: string; date: string }) {
     setSubmitting(true)
     setStatus("正在更新人生事件。")
@@ -266,6 +297,7 @@ export function LifeTreeApp() {
               title={`${selectedDate} 成长`}
               onSubmit={handleSubmit}
             />
+            <WeeklyGoalPanel state={weeklyGoal} busy={submitting} onSave={handleSaveWeeklyGoal} />
             <section className="panel">
               <h2>本次变化</h2>
               <div className="result-text">

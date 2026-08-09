@@ -101,6 +101,38 @@ export type GrowthSummary = {
   recommendation: string
 }
 
+export type WeeklyGoalInput = {
+  targetSleepHours: number
+  targetSportMinutes: number
+  targetReadingMinutes: number
+  targetWealthActions: number
+}
+
+export type WeeklyGoal = WeeklyGoalInput & {
+  id: string
+  treeId: string
+  weekStart: string
+  createdAt: string
+  updatedAt: string
+}
+
+export type WeeklyGoalProgress = {
+  key: GrowthDimensionKey
+  label: string
+  current: number
+  target: number
+  unit: string
+  progress: number
+}
+
+export type WeeklyGoalState = {
+  goal: WeeklyGoal
+  progress: WeeklyGoalProgress[]
+  completedCount: number
+  overallProgress: number
+  statusText: string
+}
+
 export type TreeLog = {
   id: string
   treeId: string

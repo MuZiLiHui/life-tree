@@ -7,8 +7,8 @@ import { calculateAge, getZodiac } from "./profile"
 import { buildTreeRenderData } from "./render"
 import { getCurrentSeason } from "./season"
 import { evaluateTreeState } from "./state-machine"
-import type { DailyGrowthSubmissionInput, GrowthDimensionKey, GrowthSummary, LifeEventType, TreeLog, UserProfile } from "./types"
-import { dateOnlyToDate, mapDailyGrowth, mapLifeEvent, mapTree, mapTreeAsset, mapTreeDNA, mapTreeLog, mapTreeStats, mapUser } from "./prisma-mappers"
+import type { DailyGrowthSubmissionInput, GrowthDimensionKey, GrowthSummary, LifeEventType, TreeLog, UserProfile, WeeklyGoalInput, WeeklyGoalState } from "./types"
+import { dateOnlyToDate, mapDailyGrowth, mapLifeEvent, mapTree, mapTreeAsset, mapTreeDNA, mapTreeLog, mapTreeStats, mapUser, mapWeeklyGoal } from "./prisma-mappers"
 
 const demoUserId = "00000000-0000-0000-0000-000000000001"
 const treeBundleInclude = Prisma.validator<Prisma.TreeInclude>()({ dna: true, stats: true, assets: true })
@@ -247,6 +247,50 @@ export async function getDailyGrowthHistory(days = 7) {
     items: mapped,
     summary: buildGrowthSummary(mapped),
   }
+}
+
+export async function getWeeklyGoalState(): Promise<WeeklyGoalState | null> {
+  const state = await getOnboardingState()
+  if (!state.hasProfile || !state.hasTree) return null
+
+  const tree = await prisma.tree.findUniqueOrThrow({ where: { userId: demoUserId } })
+  const weekStart = getCurrentWeekStart()
+  const goal = await ensureWeeklyGoal(tree.id, weekStart)
+  const items = await prisma.dailyGrowth.findMany({
+    where: {
+      treeId: tree.id,
+      date: { gte: weekStart },
+    },
+    orderBy: { date: "asc" },
+  })
+
+  return buildWeeklyGoalState(mapWeeklyGoal(goal), items.map(mapDailyGrowth))
+}
+
+export async function upsertWeeklyGoal(input: WeeklyGoalInput) {
+  const state = await getOnboardingState()
+  if (!state.hasProfile || !state.hasTree) {
+    return { ok: false as const, error: { code: "TREE_NOT_FOUND", message: "请先完成资料绑定并生成生命树。" } }
+  }
+
+  const tree = await prisma.tree.findUniqueOrThrow({ where: { userId: demoUserId } })
+  const weekStart = getCurrentWeekStart()
+  await prisma.weeklyGoal.upsert({
+    where: {
+      treeId_weekStart: {
+        treeId: tree.id,
+        weekStart,
+      },
+    },
+    update: input,
+    create: {
+      treeId: tree.id,
+      weekStart,
+      ...input,
+    },
+  })
+
+  return { ok: true as const, state: await getWeeklyGoalState() }
 }
 
 export async function getLifeEvents(limit = 20) {
@@ -888,6 +932,78 @@ function buildGrowthRecommendation(key: GrowthDimensionKey, score: number) {
   }
 
   return recommendations[key]
+}
+
+function getCurrentWeekStart() {
+  const today = new Date()
+  const cursor = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
+  const day = cursor.getUTCDay() || 7
+  cursor.setUTCDate(cursor.getUTCDate() - day + 1)
+  return cursor
+}
+
+async function ensureWeeklyGoal(treeId: string, weekStart: Date) {
+  return prisma.weeklyGoal.upsert({
+    where: {
+      treeId_weekStart: {
+        treeId,
+        weekStart,
+      },
+    },
+    update: {},
+    create: {
+      treeId,
+      weekStart,
+      targetSleepHours: 49,
+      targetSportMinutes: 150,
+      targetReadingMinutes: 210,
+      targetWealthActions: 3,
+    },
+  })
+}
+
+function buildWeeklyGoalState(goal: ReturnType<typeof mapWeeklyGoal>, items: ReturnType<typeof mapDailyGrowth>[]): WeeklyGoalState {
+  const current = items.reduce((acc, item) => ({
+    sleepHours: acc.sleepHours + (item.sleepHours ?? 0),
+    sportMinutes: acc.sportMinutes + (item.sportMinutes ?? 0),
+    readingMinutes: acc.readingMinutes + (item.readingMinutes ?? 0),
+    wealthActions: acc.wealthActions + (item.wealthAction && item.wealthAction !== "NONE" ? 1 : 0),
+  }), { sleepHours: 0, sportMinutes: 0, readingMinutes: 0, wealthActions: 0 })
+
+  const progress = [
+    buildGoalProgress("sleep", "睡眠", current.sleepHours, goal.targetSleepHours, "小时"),
+    buildGoalProgress("sport", "运动", current.sportMinutes, goal.targetSportMinutes, "分钟"),
+    buildGoalProgress("reading", "阅读", current.readingMinutes, goal.targetReadingMinutes, "分钟"),
+    buildGoalProgress("wealth", "财富", current.wealthActions, goal.targetWealthActions, "次"),
+  ]
+  const completedCount = progress.filter((item) => item.progress >= 100).length
+  const overallProgress = Math.round(progress.reduce((sum, item) => sum + Math.min(item.progress, 100), 0) / progress.length)
+
+  return {
+    goal,
+    progress,
+    completedCount,
+    overallProgress,
+    statusText: buildWeeklyGoalStatus(completedCount, overallProgress),
+  }
+}
+
+function buildGoalProgress(key: GrowthDimensionKey, label: string, current: number, target: number, unit: string) {
+  return {
+    key,
+    label,
+    current: round(current),
+    target,
+    unit,
+    progress: target <= 0 ? 100 : Math.round((current / target) * 100),
+  }
+}
+
+function buildWeeklyGoalStatus(completedCount: number, overallProgress: number) {
+  if (completedCount === 4) return "本周四项目标已经完成，生命树获得了非常稳定的照料。"
+  if (overallProgress >= 75) return "本周目标接近完成，再补一点就能形成漂亮的闭环。"
+  if (overallProgress >= 40) return "本周目标正在推进，优先补最短的那一项。"
+  return "本周目标刚开始，先完成一项最容易的小目标。"
 }
 
 function createLogData(
