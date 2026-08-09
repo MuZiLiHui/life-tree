@@ -39,6 +39,7 @@ export function LifeTreeApp() {
   const [logs, setLogs] = useState<TreeLog[]>([])
   const [diaryLogs, setDiaryLogs] = useState<TreeLog[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState("正在唤醒生命树。")
   const [messageTone, setMessageTone] = useState<NoticeTone>("info")
@@ -94,42 +95,70 @@ export function LifeTreeApp() {
     if (lifeEventsJson) setLifeEvents(lifeEventsJson.items ?? [])
   }
 
+  async function loadApp() {
+    setLoading(true)
+    setLoadFailed(false)
+    setStatus("正在唤醒生命树。")
+
+    try {
+      await refresh()
+      setStatus("今天可以记录一次成长。", "success")
+    } catch {
+      setLoadFailed(true)
+      setStatus("生命树加载失败，请检查数据库连接后重试。", "error")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function runSubmitting(action: () => Promise<void>, fallbackMessage: string) {
+    setSubmitting(true)
+    try {
+      await action()
+    } catch {
+      setStatus(fallbackMessage, "error")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   useEffect(() => {
-    refresh()
-      .then(() => setStatus("今天可以记录一次成长。", "success"))
-      .catch(() => setStatus("生命树加载失败，请稍后再试。", "error"))
-      .finally(() => setLoading(false))
+    void loadApp()
   }, [])
 
   useEffect(() => {
-    if (!loading) refresh()
+    if (!loading) {
+      refresh().catch(() => setStatus("这天的成长记录加载失败，请稍后重试。", "error"))
+    }
   }, [selectedDate])
 
   const selectedGrowth = growthItems.find((item) => item.date === selectedDate)
   const alreadyGrownSelectedDate = Boolean(selectedDateGrowth) || Boolean(selectedGrowth)
 
   async function handleCreateProfile(input: { name: string; birthday: string; origin: string; career: string }) {
-    setSubmitting(true)
     setStatus("正在绑定生命信息。")
-    await fetch("/api/v1/me/profile", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    })
-    await refresh()
-    setSubmitting(false)
+    await runSubmitting(async () => {
+      const response = await fetch("/api/v1/me/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      })
+      if (!response.ok) throw new Error("PROFILE_CREATE_FAILED")
+      await refresh()
+    }, "生命信息绑定失败，请稍后重试。")
   }
 
   async function handleInitTree() {
-    setSubmitting(true)
     setStatus("正在生成生命树。")
-    await fetch("/api/v1/tree/init", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    })
-    await refresh()
-    setSubmitting(false)
+    await runSubmitting(async () => {
+      const response = await fetch("/api/v1/tree/init", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      })
+      if (!response.ok) throw new Error("TREE_INIT_FAILED")
+      await refresh()
+    }, "生命树生成失败，请稍后重试。")
   }
 
   async function handleSubmit(input: GrowthMetrics) {
@@ -162,27 +191,22 @@ export function LifeTreeApp() {
   }
 
   async function handleLifeEventSubmit(input: { eventType: LifeEventType; title: string; description: string; date: string }) {
-    setSubmitting(true)
     setStatus("正在把人生事件刻进生命树。")
-
-    const response = await fetch("/api/v1/life-events", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    })
-
-    const payload = await response.json()
-
-    if (!response.ok) {
-      setStatus(payload.error?.message ?? "人生事件暂时无法保存。", "error")
-      setSubmitting(false)
-      return
-    }
-
-    setRenderData(payload.render)
-    await refresh()
-    setStatus("生命树记住了这件事。", "success")
-    setSubmitting(false)
+    await runSubmitting(async () => {
+      const response = await fetch("/api/v1/life-events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      })
+      const payload = await response.json()
+      if (!response.ok) {
+        setStatus(payload.error?.message ?? "人生事件暂时无法保存。", "error")
+        return
+      }
+      setRenderData(payload.render)
+      await refresh()
+      setStatus("生命树记住了这件事。", "success")
+    }, "人生事件保存失败，请稍后重试。")
   }
 
   async function handleSaveWeeklyGoal(input: WeeklyGoalInput) {
@@ -213,59 +237,64 @@ export function LifeTreeApp() {
   }
 
   async function handleLifeEventUpdate(id: string, input: { eventType: LifeEventType; title: string; description: string; date: string }) {
-    setSubmitting(true)
     setStatus("正在更新人生事件。")
-
-    const response = await fetch("/api/v1/life-events", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, ...input }),
-    })
-    const payload = await response.json()
-    if (response.ok) setRenderData(payload.render)
-    await refresh()
-    setStatus(response.ok ? "人生事件已更新。" : payload.error?.message ?? "人生事件暂时无法更新。", response.ok ? "success" : "error")
-    setSubmitting(false)
+    await runSubmitting(async () => {
+      const response = await fetch("/api/v1/life-events", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, ...input }),
+      })
+      const payload = await response.json()
+      if (response.ok) {
+        setRenderData(payload.render)
+        await refresh()
+      }
+      setStatus(response.ok ? "人生事件已更新。" : payload.error?.message ?? "人生事件暂时无法更新。", response.ok ? "success" : "error")
+    }, "人生事件更新失败，请稍后重试。")
   }
 
   async function handleLifeEventDelete(id: string) {
-    setSubmitting(true)
     setStatus("正在删除人生事件。")
-
-    const response = await fetch(`/api/v1/life-events?id=${id}`, { method: "DELETE" })
-    const payload = await response.json()
-    if (response.ok) setRenderData(payload.render)
-    await refresh()
-    setStatus(response.ok ? "人生事件已删除。" : payload.error?.message ?? "人生事件暂时无法删除。", response.ok ? "success" : "error")
-    setSubmitting(false)
+    await runSubmitting(async () => {
+      const response = await fetch(`/api/v1/life-events?id=${id}`, { method: "DELETE" })
+      const payload = await response.json()
+      if (response.ok) {
+        setRenderData(payload.render)
+        await refresh()
+      }
+      setStatus(response.ok ? "人生事件已删除。" : payload.error?.message ?? "人生事件暂时无法删除。", response.ok ? "success" : "error")
+    }, "人生事件删除失败，请稍后重试。")
   }
 
   async function handleSaveProfile(input: { name: string; birthday: string; origin: string; career: string }) {
-    setSubmitting(true)
     setStatus("正在更新主人信息。")
-    await fetch("/api/v1/me/profile", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    })
-    await refresh()
-    setStatus("主人信息已更新。", "success")
-    setSubmitting(false)
+    await runSubmitting(async () => {
+      const response = await fetch("/api/v1/me/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      })
+      if (!response.ok) throw new Error("PROFILE_UPDATE_FAILED")
+      await refresh()
+      setStatus("主人信息已更新。", "success")
+    }, "主人信息更新失败，请稍后重试。")
   }
 
   async function handleSaveTreeName(treeName: string) {
-    setSubmitting(true)
     setStatus("正在更新树名。")
-    const response = await fetch("/api/v1/tree", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ treeName }),
-    })
-    const payload = await response.json()
-    if (response.ok) setRenderData(payload.render)
-    await refresh()
-    setStatus(response.ok ? "树名已更新。" : payload.error?.message ?? "树名暂时无法更新。", response.ok ? "success" : "error")
-    setSubmitting(false)
+    await runSubmitting(async () => {
+      const response = await fetch("/api/v1/tree", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ treeName }),
+      })
+      const payload = await response.json()
+      if (response.ok) {
+        setRenderData(payload.render)
+        await refresh()
+      }
+      setStatus(response.ok ? "树名已更新。" : payload.error?.message ?? "树名暂时无法更新。", response.ok ? "success" : "error")
+    }, "树名更新失败，请稍后重试。")
   }
 
   if (onboardingStep) {
@@ -282,7 +311,7 @@ export function LifeTreeApp() {
       </section>
 
       <aside className="side-panel">
-        <NoticeBar tone={messageTone} message={message} busy={submitting || loading} />
+        <NoticeBar tone={messageTone} message={message} busy={submitting || loading} onRetry={loadFailed ? loadApp : undefined} />
         <nav className="side-tabs" aria-label="侧栏视图">
           <button className={activeTab === "growth" ? "active" : ""} type="button" onClick={() => setActiveTab("growth")}>成长</button>
           <button className={activeTab === "events" ? "active" : ""} type="button" onClick={() => setActiveTab("events")}>事件</button>
@@ -358,11 +387,12 @@ async function fetchOptionalJson<T>(url: string): Promise<T | null> {
   }
 }
 
-function NoticeBar({ tone, message, busy }: { tone: NoticeTone; message: string; busy: boolean }) {
+function NoticeBar({ tone, message, busy, onRetry }: { tone: NoticeTone; message: string; busy: boolean; onRetry?: () => void }) {
   return (
     <section className={`notice-bar ${tone}`} aria-live="polite">
       <span className={busy ? "notice-dot active" : "notice-dot"} />
       <p>{message}</p>
+      {onRetry ? <button type="button" onClick={onRetry}>重试</button> : null}
     </section>
   )
 }

@@ -32,7 +32,7 @@ button, input { font: inherit; }
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
   gap: 18px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .onboarding-shell {
@@ -131,6 +131,21 @@ button, input { font: inherit; }
   line-height: 1.4;
 }
 
+.notice-bar button {
+  appearance: none;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--green);
+  cursor: pointer;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.notice-bar:has(button) { grid-template-columns: 10px 1fr auto; }
+.notice-bar.error button { color: #a84f4f; }
+
 .notice-bar.success {
   border-color: #c9dfc7;
   background: #f1f8ef;
@@ -226,7 +241,7 @@ h2 { margin-bottom: 10px; font-size: 16px; line-height: 1.2; }
 
 .visual-wrap {
   flex: 1;
-  min-height: 440px;
+  min-height: 510px;
   display: grid;
   place-items: center;
   position: relative;
@@ -277,8 +292,9 @@ svg {
 .pine-tier-front { fill: url(#pine-needles-light); opacity: .88; }
 .pine-tier-1 .pine-tier-front { opacity: .76; }
 .pine-tier-2 .pine-tier-back { fill: #1d4b40; }
-.pine-branch-line { fill: none; stroke: #4d4537; stroke-width: 3; stroke-linecap: round; opacity: .68; }
+.pine-branch-line { fill: none; stroke: #314c40; stroke-width: 2; stroke-linecap: round; opacity: .52; }
 .pine-needle-detail { fill: none; stroke: rgba(159, 187, 132, .4); stroke-width: 2.2; stroke-linecap: round; }
+.pine-tip-needles { fill: none; stroke: #315f4e; stroke-width: 4.2; stroke-linecap: round; opacity: .78; }
 .pine-crown-tip { fill: url(#pine-needles-light); }
 .pine-branches { transform-box: fill-box; transform-origin: 50% 100%; animation: pine-breathe 7s ease-in-out infinite; }
 
@@ -1018,6 +1034,7 @@ svg {
 @media (max-width: 880px) {
   .app-shell { width: min(100vw - 24px, 1180px); grid-template-columns: 1fr; padding: 12px 0; }
   .tree-stage, .side-panel { min-height: auto; }
+  .visual-wrap { min-height: 440px; }
   .topbar { flex-direction: column; }
   .status-row { justify-content: flex-start; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

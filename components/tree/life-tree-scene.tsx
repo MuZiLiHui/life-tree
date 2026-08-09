@@ -90,8 +90,8 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
 
         <g className="pine-tree" filter="url(#pine-shadow)" transform={`translate(320 492) scale(${crownScale}) translate(-320 -492)`}>
           <g className="pine-trunk" transform={`translate(320 0) scale(${trunkScale} 1) translate(-320 0)`}>
-            <path d="M304 493 C308 422 310 330 314 170 C316 142 324 142 327 170 C331 331 333 421 338 493Z" fill="url(#pine-trunk)" />
-            <path className="pine-bark-light" d="M317 478 C319 391 316 303 320 185" />
+            <path d="M304 493 C308 422 310 330 314 245 C316 220 324 220 327 245 C331 331 333 421 338 493Z" fill="url(#pine-trunk)" />
+            <path className="pine-bark-light" d="M317 478 C319 391 316 303 320 238" />
             <path className="pine-bark-mark" d="M309 420 L325 406 M311 362 L326 348 M313 300 L326 286 M314 240 L325 227" />
           </g>
 
@@ -149,17 +149,22 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
 function PineTier({ y, width, index }: { y: number; width: number; index: number }) {
   const depth = 26 + width * 0.1
   const lean = Math.sin(index * 2.13) * 4
-  const left = 320 - width
-  const right = 320 + width
-  const backPath = `M320 ${y - 10} C${300 - width * 0.12} ${y + 2}, ${left + width * 0.28} ${y + 8}, ${left} ${y + depth} C${left + width * 0.34} ${y + depth - 1}, ${291} ${y + depth + 8}, 320 ${y + depth + 13} C349 ${y + depth + 8}, ${right - width * 0.34} ${y + depth - 1}, ${right} ${y + depth} C${right - width * 0.28} ${y + 8}, ${340 + width * 0.12} ${y + 2}, 320 ${y - 10}Z`
-  const frontPath = `M320 ${y + 3} C${298} ${y + 13}, ${left + width * 0.22} ${y + 18}, ${left + width * 0.08 + lean} ${y + depth + 4} C${left + width * 0.43} ${y + depth}, ${293} ${y + depth + 16}, 320 ${y + depth + 18} C347 ${y + depth + 15}, ${right - width * 0.42} ${y + depth}, ${right - width * 0.07 + lean} ${y + depth + 5} C${right - width * 0.23} ${y + 18}, ${342} ${y + 13}, 320 ${y + 3}Z`
+  const leftWidth = width * (0.9 + Math.sin(index * 1.37) * 0.09)
+  const rightWidth = width * (0.91 + Math.cos(index * 1.61) * 0.1)
+  const left = 320 - leftWidth
+  const right = 320 + rightWidth
+  const leftDrop = depth + 3 + (index % 3) * 3
+  const rightDrop = depth + 2 + ((index + 1) % 3) * 3
+  const backPath = `M${320 + lean * 0.2} ${y - 10} C${300 - leftWidth * 0.12} ${y + 2}, ${left + leftWidth * 0.28} ${y + 8}, ${left} ${y + leftDrop} C${left + leftWidth * 0.34} ${y + leftDrop - 1}, ${291 + lean} ${y + depth + 8}, 320 ${y + depth + 13} C${349 + lean} ${y + depth + 8}, ${right - rightWidth * 0.34} ${y + rightDrop - 1}, ${right} ${y + rightDrop} C${right - rightWidth * 0.28} ${y + 8}, ${340 + rightWidth * 0.12} ${y + 2}, ${320 + lean * 0.2} ${y - 10}Z`
+  const frontPath = `M${320 + lean * 0.35} ${y + 3} C298 ${y + 13}, ${left + leftWidth * 0.22} ${y + 18}, ${left + leftWidth * 0.08 + lean} ${y + leftDrop + 4} C${left + leftWidth * 0.43} ${y + leftDrop}, ${293 + lean} ${y + depth + 16}, 320 ${y + depth + 18} C${347 + lean} ${y + depth + 15}, ${right - rightWidth * 0.42} ${y + rightDrop}, ${right - rightWidth * 0.07 + lean} ${y + rightDrop + 5} C${right - rightWidth * 0.23} ${y + 18}, 342 ${y + 13}, ${320 + lean * 0.35} ${y + 3}Z`
 
   return (
     <g className={`pine-tier pine-tier-${index % 3}`}>
       <path className="pine-tier-back" d={backPath} />
-      <path className="pine-branch-line" d={`M320 ${y + 10} Q${270} ${y + 18} ${left + 7} ${y + depth} M320 ${y + 10} Q${370} ${y + 18} ${right - 7} ${y + depth}`} />
+      {index > 2 ? <path className="pine-branch-line" d={`M320 ${y + 10} Q270 ${y + 18} ${left + 7} ${y + leftDrop} M320 ${y + 10} Q370 ${y + 18} ${right - 7} ${y + rightDrop}`} /> : null}
       <path className="pine-tier-front" d={frontPath} />
-      <path className="pine-needle-detail" d={`M${left + width * 0.28} ${y + depth - 2} l18 -17 M${left + width * 0.46} ${y + depth + 3} l16 -19 M${right - width * 0.28} ${y + depth - 2} l-18 -17 M${right - width * 0.46} ${y + depth + 3} l-16 -19`} />
+      <path className="pine-needle-detail" d={`M${left + leftWidth * 0.28} ${y + leftDrop - 2} l18 -17 M${left + leftWidth * 0.46} ${y + leftDrop + 3} l16 -19 M${right - rightWidth * 0.28} ${y + rightDrop - 2} l-18 -17 M${right - rightWidth * 0.46} ${y + rightDrop + 3} l-16 -19`} />
+      <path className="pine-tip-needles" d={`M${left + 2} ${y + leftDrop} l17 -11 M${left + 5} ${y + leftDrop + 1} l20 1 M${left + 8} ${y + leftDrop + 2} l15 10 M${right - 2} ${y + rightDrop} l-17 -11 M${right - 5} ${y + rightDrop + 1} l-20 1 M${right - 8} ${y + rightDrop + 2} l-15 10`} />
     </g>
   )
 }
@@ -175,7 +180,7 @@ function DistantPine({ x, y, size, opacity }: { x: number; y: number; size: numb
 
 function Bud({ cx, cy }: { cx: number; cy: number }) {
   return (
-    <g className="pine-bud" transform={`translate(${cx} ${cy})`}>
+    <g className="pine-bud" transform={`translate(${cx} ${cy}) scale(.72)`}>
       <circle cx="0" cy="0" r="5" />
       <circle className="pine-bud-core" cx="0" cy="0" r="2" />
     </g>
@@ -184,7 +189,7 @@ function Bud({ cx, cy }: { cx: number; cy: number }) {
 
 function PineCone({ cx, cy }: { cx: number; cy: number }) {
   return (
-    <g className="pine-cone" transform={`translate(${cx} ${cy})`}>
+    <g className="pine-cone" transform={`translate(${cx} ${cy}) scale(.58)`}>
       <path d="M0 -8 C7 -6 8 1 5 8 C3 13 -3 13 -5 8 C-8 1 -7 -6 0 -8Z" />
       <path className="pine-cone-scales" d="M-4 -2 L4 2 M-5 3 L4 7 M-3 8 L2 10" />
       <path className="pine-cone-stem" d="M0 -8 L3 -13" />
@@ -201,7 +206,7 @@ function pinePoint(index: number, total: number, offset: number) {
   return {
     x: 320 + direction * halfWidth * spread + Math.sin(index * 1.9 + offset) * 8,
     y: y + Math.cos(index * 2.2 + offset) * 8,
-    r: 2 + (index % 3) * 0.65,
+    r: 1.5 + (index % 3) * 0.45,
   }
 }
 
