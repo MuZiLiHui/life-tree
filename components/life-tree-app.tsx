@@ -1,0 +1,398 @@
+"use client"
+
+import { useEffect, useMemo, useState } from "react"
+import { DailyGrowthForm, type GrowthMetrics } from "@/components/daily-growth/daily-growth-form"
+import { LifeEventPanel } from "@/components/life-events/life-event-panel"
+import { GrowthHistoryPanel } from "@/components/growth/growth-history-panel"
+import { GrowthSummaryPanel } from "@/components/growth/growth-summary-panel"
+import { TreeLogTimeline } from "@/components/logs/tree-log-timeline"
+import { OnboardingForm } from "@/components/onboarding/onboarding-form"
+import { SettingsPanel } from "@/components/settings/settings-panel"
+import { LifeTreeScene } from "@/components/tree/life-tree-scene"
+import { TreeHUD } from "@/components/tree/tree-hud"
+import { TreeSpiritPanel } from "@/components/tree/tree-spirit-panel"
+import type { TreeRenderData } from "@/lib/life-tree/render"
+import type { DailyGrowth, LifeEvent, LifeEventType, TreeLog, UserProfile } from "@/lib/life-tree/types"
+
+type RenderResponse = ({ needsOnboarding: false } & TreeRenderData) | { needsOnboarding: true; step: "profile" | "tree" }
+
+type GrowthResponse = {
+  ok: true
+  statsDelta: Record<string, number>
+  treeUpdates: {
+    heightDelta: number
+    newHeight: number
+    stateChanged: boolean
+    newState: string
+    unlockedAssets: { title: string }[]
+  }
+  render: TreeRenderData
+}
+
+type GrowthSummary = {
+  daysRecorded: number
+  avgSleepScore: number
+  avgSportScore: number
+  avgReadingScore: number
+  avgWealthScore: number
+  totalGrowthPoints: number
+}
+
+type SideTab = "growth" | "events" | "settings" | "logs"
+type NoticeTone = "info" | "success" | "error"
+
+export function LifeTreeApp() {
+  const [renderData, setRenderData] = useState<TreeRenderData | null>(null)
+  const [onboardingStep, setOnboardingStep] = useState<"profile" | "tree" | null>(null)
+  const [logs, setLogs] = useState<TreeLog[]>([])
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [message, setMessage] = useState("正在唤醒生命树。")
+  const [messageTone, setMessageTone] = useState<NoticeTone>("info")
+  const [lastGrowth, setLastGrowth] = useState<GrowthResponse | null>(null)
+  const [selectedDateGrowth, setSelectedDateGrowth] = useState<DailyGrowth | null>(null)
+  const [user, setUser] = useState<UserProfile | null>(null)
+  const [lifeEvents, setLifeEvents] = useState<LifeEvent[]>([])
+  const [growthItems, setGrowthItems] = useState<DailyGrowth[]>([])
+  const [growthSummary, setGrowthSummary] = useState<GrowthSummary | null>(null)
+  const [activeTab, setActiveTab] = useState<SideTab>("growth")
+  const today = useMemo(() => new Date().toISOString().slice(0, 10), [])
+  const [selectedDate, setSelectedDate] = useState(today)
+
+  function setStatus(text: string, tone: NoticeTone = "info") {
+    setMessage(text)
+    setMessageTone(tone)
+  }
+
+  async function refresh() {
+    const renderJson = await fetchRequiredJson<RenderResponse>("/api/v1/tree/render")
+    if (renderJson.needsOnboarding) {
+      setOnboardingStep(renderJson.step)
+      setRenderData(null)
+    } else {
+      setOnboardingStep(null)
+      const { needsOnboarding: _needsOnboarding, ...treeRender } = renderJson
+      setRenderData(treeRender)
+    }
+
+    const [logsJson, selectedGrowthJson, growthHistoryJson, userJson, lifeEventsJson] = await Promise.all([
+      fetchOptionalJson<{ items: TreeLog[] }>("/api/v1/tree/logs?limit=20"),
+      fetchOptionalJson<{ item: DailyGrowth | null }>(`/api/v1/daily-growth?date=${selectedDate}`),
+      fetchOptionalJson<{ items: DailyGrowth[]; summary: GrowthSummary }>("/api/v1/daily-growth?days=7"),
+      fetchOptionalJson<{ user: UserProfile | null }>("/api/v1/me"),
+      fetchOptionalJson<{ items: LifeEvent[] }>("/api/v1/life-events?limit=20"),
+    ])
+
+    if (logsJson) setLogs(logsJson.items ?? [])
+    setSelectedDateGrowth(selectedGrowthJson?.item ?? null)
+    if (userJson) setUser(userJson.user)
+    if (growthHistoryJson) {
+      setGrowthItems(growthHistoryJson.items ?? [])
+      setGrowthSummary(growthHistoryJson.summary ?? null)
+    }
+    if (lifeEventsJson) setLifeEvents(lifeEventsJson.items ?? [])
+  }
+
+  useEffect(() => {
+    refresh()
+      .then(() => setStatus("今天可以记录一次成长。", "success"))
+      .catch(() => setStatus("生命树加载失败，请稍后再试。", "error"))
+      .finally(() => setLoading(false))
+  }, [])
+
+  useEffect(() => {
+    if (!loading) refresh()
+  }, [selectedDate])
+
+  const selectedGrowth = growthItems.find((item) => item.date === selectedDate)
+  const alreadyGrownSelectedDate = Boolean(selectedDateGrowth) || Boolean(selectedGrowth)
+
+  async function handleCreateProfile(input: { name: string; birthday: string; origin: string; career: string }) {
+    setSubmitting(true)
+    setStatus("正在绑定生命信息。")
+    await fetch("/api/v1/me/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    })
+    await refresh()
+    setSubmitting(false)
+  }
+
+  async function handleInitTree() {
+    setSubmitting(true)
+    setStatus("正在生成生命树。")
+    await fetch("/api/v1/tree/init", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    })
+    await refresh()
+    setSubmitting(false)
+  }
+
+  async function handleSubmit(input: GrowthMetrics) {
+    setSubmitting(true)
+    setStatus("正在把这天的生活能量交给生命树。")
+
+    try {
+      const response = await fetch("/api/v1/daily-growth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date: selectedDate, ...input }),
+      })
+
+      const payload = await response.json()
+
+      if (!response.ok) {
+        setStatus(payload.error?.message ?? "这天暂时不能提交成长。", "error")
+        return
+      }
+
+      setLastGrowth(payload)
+      setRenderData(payload.render)
+      await refresh()
+      setStatus(alreadyGrownSelectedDate ? "成长记录已更新。" : "生命树完成了这天的成长。", "success")
+    } catch {
+      setStatus("成长记录保存失败，请稍后再试。", "error")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function handleLifeEventSubmit(input: { eventType: LifeEventType; title: string; description: string; date: string }) {
+    setSubmitting(true)
+    setStatus("正在把人生事件刻进生命树。")
+
+    const response = await fetch("/api/v1/life-events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    })
+
+    const payload = await response.json()
+
+    if (!response.ok) {
+      setStatus(payload.error?.message ?? "人生事件暂时无法保存。", "error")
+      setSubmitting(false)
+      return
+    }
+
+    setRenderData(payload.render)
+    await refresh()
+    setStatus("生命树记住了这件事。", "success")
+    setSubmitting(false)
+  }
+
+  async function handleLifeEventUpdate(id: string, input: { eventType: LifeEventType; title: string; description: string; date: string }) {
+    setSubmitting(true)
+    setStatus("正在更新人生事件。")
+
+    const response = await fetch("/api/v1/life-events", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, ...input }),
+    })
+    const payload = await response.json()
+    if (response.ok) setRenderData(payload.render)
+    await refresh()
+    setStatus(response.ok ? "人生事件已更新。" : payload.error?.message ?? "人生事件暂时无法更新。", response.ok ? "success" : "error")
+    setSubmitting(false)
+  }
+
+  async function handleLifeEventDelete(id: string) {
+    setSubmitting(true)
+    setStatus("正在删除人生事件。")
+
+    const response = await fetch(`/api/v1/life-events?id=${id}`, { method: "DELETE" })
+    const payload = await response.json()
+    if (response.ok) setRenderData(payload.render)
+    await refresh()
+    setStatus(response.ok ? "人生事件已删除。" : payload.error?.message ?? "人生事件暂时无法删除。", response.ok ? "success" : "error")
+    setSubmitting(false)
+  }
+
+  async function handleSaveProfile(input: { name: string; birthday: string; origin: string; career: string }) {
+    setSubmitting(true)
+    setStatus("正在更新主人信息。")
+    await fetch("/api/v1/me/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    })
+    await refresh()
+    setStatus("主人信息已更新。", "success")
+    setSubmitting(false)
+  }
+
+  async function handleSaveTreeName(treeName: string) {
+    setSubmitting(true)
+    setStatus("正在更新树名。")
+    const response = await fetch("/api/v1/tree", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ treeName }),
+    })
+    const payload = await response.json()
+    if (response.ok) setRenderData(payload.render)
+    await refresh()
+    setStatus(response.ok ? "树名已更新。" : payload.error?.message ?? "树名暂时无法更新。", response.ok ? "success" : "error")
+    setSubmitting(false)
+  }
+
+  if (onboardingStep) {
+    return <OnboardingForm mode={onboardingStep} busy={submitting} onCreateProfile={handleCreateProfile} onInitTree={handleInitTree} />
+  }
+
+  return (
+    <main className="app-shell">
+      <section className="tree-stage" aria-label="生命树">
+        <TreeHUD renderData={renderData} loading={loading} statusText={selectedDateGrowth ? "这天已成长" : "这天未成长"} />
+        <LifeTreeScene renderData={renderData} isGrowing={submitting || Boolean(lastGrowth)} />
+        <TreeSpiritPanel renderData={renderData} />
+        <StatsGrid renderData={renderData} />
+      </section>
+
+      <aside className="side-panel">
+        <NoticeBar tone={messageTone} message={message} busy={submitting || loading} />
+        <nav className="side-tabs" aria-label="侧栏视图">
+          <button className={activeTab === "growth" ? "active" : ""} type="button" onClick={() => setActiveTab("growth")}>成长</button>
+          <button className={activeTab === "events" ? "active" : ""} type="button" onClick={() => setActiveTab("events")}>事件</button>
+          <button className={activeTab === "settings" ? "active" : ""} type="button" onClick={() => setActiveTab("settings")}>设置</button>
+          <button className={activeTab === "logs" ? "active" : ""} type="button" onClick={() => setActiveTab("logs")}>日志</button>
+        </nav>
+
+        {activeTab === "growth" ? (
+          <>
+            <DailyGrowthForm
+              disabled={submitting}
+              alreadySubmitted={alreadyGrownSelectedDate}
+              initialMetrics={getGrowthMetrics(selectedDateGrowth)}
+              initialScores={selectedDateGrowth}
+              title={`${selectedDate} 成长`}
+              onSubmit={handleSubmit}
+            />
+            <section className="panel">
+              <h2>本次变化</h2>
+              <div className="result-text">
+                {lastGrowth ? (
+                  <>
+                    <strong>树高 +{lastGrowth.treeUpdates.heightDelta.toFixed(4)} m</strong>
+                    <span>根系 +{lastGrowth.statsDelta.rootPower}，树枝 +{lastGrowth.statsDelta.branchPower}，叶片 +{lastGrowth.statsDelta.leafPower}，果实 +{lastGrowth.statsDelta.fruitPower}，智慧 +{lastGrowth.statsDelta.wisdomPower}。</span>
+                  </>
+                ) : (
+                  <span>{message}</span>
+                )}
+              </div>
+            </section>
+            <GrowthSummaryPanel items={growthItems} summary={growthSummary} />
+            <GrowthHistoryPanel items={growthItems} selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+          </>
+        ) : null}
+
+        {activeTab === "events" ? (
+          <>
+            <LifeEventPanel items={lifeEvents} busy={submitting} onSubmit={handleLifeEventSubmit} onUpdate={handleLifeEventUpdate} onDelete={handleLifeEventDelete} />
+            <AssetPanel renderData={renderData} />
+          </>
+        ) : null}
+
+        {activeTab === "settings" ? (
+          <>
+            <ProfilePanel user={user} />
+            <SettingsPanel user={user} renderData={renderData} busy={submitting} onSaveProfile={handleSaveProfile} onSaveTreeName={handleSaveTreeName} />
+          </>
+        ) : null}
+
+        {activeTab === "logs" ? <TreeLogTimeline logs={logs} /> : null}
+      </aside>
+    </main>
+  )
+}
+
+async function fetchRequiredJson<T>(url: string): Promise<T> {
+  const response = await fetch(url, { cache: "no-store" })
+  if (!response.ok) throw new Error(`REQUEST_FAILED:${url}`)
+  return response.json() as Promise<T>
+}
+
+async function fetchOptionalJson<T>(url: string): Promise<T | null> {
+  try {
+    const response = await fetch(url, { cache: "no-store" })
+    if (!response.ok) return null
+    return response.json() as Promise<T>
+  } catch {
+    return null
+  }
+}
+
+function NoticeBar({ tone, message, busy }: { tone: NoticeTone; message: string; busy: boolean }) {
+  return (
+    <section className={`notice-bar ${tone}`} aria-live="polite">
+      <span className={busy ? "notice-dot active" : "notice-dot"} />
+      <p>{message}</p>
+    </section>
+  )
+}
+
+function ProfilePanel({ user }: { user: UserProfile | null }) {
+  if (!user) return null
+
+  return (
+    <section className="panel">
+      <h2>主人信息</h2>
+      <div className="profile-grid">
+        <span>姓名</span><b>{user.name}</b>
+        <span>年龄</span><b>{user.age}</b>
+        <span>家乡</span><b>{user.origin}</b>
+        <span>职业</span><b>{user.career}</b>
+      </div>
+    </section>
+  )
+}
+
+function StatsGrid({ renderData }: { renderData: TreeRenderData | null }) {
+  const stats = renderData?.stats
+  const items = [
+    ["根系", stats?.rootPower],
+    ["树枝", stats?.branchPower],
+    ["叶片", stats?.leafPower],
+    ["果实", stats?.fruitPower],
+    ["智慧", stats?.wisdomPower],
+  ]
+
+  return (
+    <div className="stats-grid">
+      {items.map(([label, value]) => (
+        <div className="stat" key={label}>
+          <strong>{typeof value === "number" ? value.toFixed(1) : "--"}</strong>
+          <span>{label}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function AssetPanel({ renderData }: { renderData: TreeRenderData | null }) {
+  const elements = renderData?.elements
+  const items = [
+    ["叶片", elements?.leaves],
+    ["花朵", elements?.flowers],
+    ["果实", elements?.fruits],
+    ["守护鸟", elements?.birds],
+  ]
+
+  return (
+    <section className="panel">
+      <h2>树上元素</h2>
+      <div className="mini-grid">
+        {items.map(([label, value]) => (
+          <div className="mini" key={label}>
+            <b>{value ?? "--"}</b>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}

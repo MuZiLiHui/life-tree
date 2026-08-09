@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: life-tree-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: life_tree
+      POSTGRES_PASSWORD: life_tree_dev
+      POSTGRES_DB: life_tree
+    volumes:
+      - life-tree-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U life_tree -d life_tree"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  life-tree-postgres-data:

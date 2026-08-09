@@ -1,0 +1,153 @@
+{
+  "assets": [
+    {
+      "id": "a8e442d7-0d48-4eba-852c-bfaf1674b7f3",
+      "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+      "assetType": "bird",
+      "variant": "guardian_bird",
+      "count": 1
+    },
+    {
+      "id": "6b3224d2-4a54-4524-b8ab-648bcef62e68",
+      "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+      "assetType": "aura",
+      "variant": "blue_aura",
+      "count": 1
+    },
+    {
+      "id": "8ef91574-e12a-444a-b5c9-56a1277ddfd6",
+      "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+      "assetType": "root",
+      "variant": "visible_roots",
+      "count": 1
+    },
+    {
+      "id": "c0ceb7d6-5cf2-4d5f-9f79-0d048c4e76db",
+      "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+      "assetType": "flower",
+      "variant": "wisdom_flower",
+      "count": 6
+    },
+    {
+      "id": "f168a9ed-d713-46f0-8bbd-cffee9775563",
+      "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+      "assetType": "fruit",
+      "variant": "golden_apple",
+      "count": 3
+    },
+    {
+      "id": "63e0a94c-ef89-474a-8b20-da5f415ed179",
+      "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+      "assetType": "crown",
+      "variant": "wide_crown",
+      "count": 1,
+      "sourceType": "daily_growth",
+      "sourceId": "e8beda51-e3e3-4d21-b6d5-9caa08572f42",
+      "metadata": {
+        "reason": "branch_power_above_80"
+      }
+    }
+  ],
+  "dailyGrowth": [
+    {
+      "id": "e8beda51-e3e3-4d21-b6d5-9caa08572f42",
+      "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+      "date": "2026-08-08",
+      "sleepScore": 90,
+      "sportScore": 75,
+      "readingScore": 80,
+      "wealthScore": 60,
+      "growthPoints": 79,
+      "createdAt": "2026-08-08T07:45:46.140Z"
+    }
+  ],
+  "logs": [
+    {
+      "id": "4b722e17-d6ae-4a51-8efd-e0b74ea5acda",
+      "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+      "logType": "DAILY_GROWTH",
+      "title": "生命树获得了新的成长",
+      "description": "2026-08-08 成长 +79，树高增加 0.0316 m。",
+      "metadata": {
+        "dailyGrowthId": "e8beda51-e3e3-4d21-b6d5-9caa08572f42",
+        "statsDelta": {
+          "rootPower": 31.5,
+          "branchPower": 22.5,
+          "leafPower": 7.9,
+          "fruitPower": 9,
+          "wisdomPower": 16
+        }
+      },
+      "createdAt": "2026-08-08T07:45:46.140Z"
+    },
+    {
+      "id": "48291bf3-9276-4236-a318-32ddf5625fac",
+      "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+      "logType": "ASSET_UNLOCKED",
+      "title": "树上元素发生变化",
+      "description": "智慧之花开放、树冠舒展。",
+      "createdAt": "2026-08-08T07:45:46.140Z"
+    },
+    {
+      "id": "879a82c4-0322-45ea-85bc-87537e41c1fa",
+      "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+      "logType": "TREE_CREATED",
+      "title": "生命树诞生了",
+      "description": "一棵属于你的生命树开始生长。",
+      "createdAt": "2026-08-08T07:44:05.777Z"
+    },
+    {
+      "id": "947b5b11-be69-47ae-bf49-3c5874c34431",
+      "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+      "logType": "ASSET_UNLOCKED",
+      "title": "蓝色微光出现",
+      "description": "智慧力量让树冠周围浮现柔和光环。",
+      "createdAt": "2026-08-08T07:44:05.777Z"
+    }
+  ],
+  "user": {
+    "id": "d2d0186d-8952-4596-930e-aea6e4d1e66c",
+    "name": "李明",
+    "birthday": "1994-03-12",
+    "age": 32,
+    "zodiac": "Pisces",
+    "origin": "四川",
+    "career": "程序员",
+    "createdAt": "2026-08-08T07:44:05.776Z",
+    "updatedAt": "2026-08-08T07:44:05.776Z"
+  },
+  "tree": {
+    "id": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+    "userId": "d2d0186d-8952-4596-930e-aea6e4d1e66c",
+    "treeType": "WISDOM_CEDAR",
+    "treeName": "云雾智慧杉",
+    "treeAge": 32,
+    "height": 2.172,
+    "state": "MATURE",
+    "season": "SUMMER",
+    "createdAt": "2026-08-08T07:44:05.777Z",
+    "updatedAt": "2026-08-08T07:45:46.140Z"
+  },
+  "dna": {
+    "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+    "careerGene": "engineer_gene",
+    "originGene": "southwest_mountain_gene",
+    "zodiacGene": "pisces",
+    "color": "blue_glow",
+    "environment": "cloud_forest",
+    "specialTraits": [
+      "guardian_bird",
+      "blue_glow",
+      "morning_mist"
+    ]
+  },
+  "stats": {
+    "treeId": "627cbba2-7608-4b30-ba4a-a9c573d5ee6c",
+    "rootPower": 113.5,
+    "branchPower": 98.5,
+    "leafPower": 75.9,
+    "fruitPower": 64,
+    "wisdomPower": 106,
+    "updatedAt": "2026-08-08T07:45:46.140Z"
+  }
+}

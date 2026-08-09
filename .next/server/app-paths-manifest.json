@@ -1,0 +1,13 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/v1/daily-growth/route": "app/api/v1/daily-growth/route.js",
+  "/api/v1/life-events/route": "app/api/v1/life-events/route.js",
+  "/api/v1/me/profile/route": "app/api/v1/me/profile/route.js",
+  "/api/v1/me/route": "app/api/v1/me/route.js",
+  "/api/v1/tree/init/route": "app/api/v1/tree/init/route.js",
+  "/api/v1/tree/logs/route": "app/api/v1/tree/logs/route.js",
+  "/api/v1/tree/render/route": "app/api/v1/tree/render/route.js",
+  "/api/v1/tree/route": "app/api/v1/tree/route.js",
+  "/page": "app/page.js"
+}
