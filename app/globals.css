@@ -267,6 +267,7 @@ svg {
 .storybook-shadow { fill: rgba(75, 103, 56, .18); filter: blur(.6px); }
 .storybook-roots path { fill: none; stroke: #7c694d; stroke-width: 4; stroke-linecap: round; opacity: .8; }
 .storybook-branches { filter: drop-shadow(0 8px 10px rgba(71, 52, 31, .15)); }
+.storybook-branches.banyan { filter: drop-shadow(0 10px 12px rgba(71, 52, 31, .18)); }
 .storybook-trunk { fill: url(#storybook-trunk); stroke: #5c3f2b; stroke-width: 1.6; }
 .storybook-trunk.shadow { fill: #4e3423; opacity: .26; stroke: none; }
 .storybook-bark { fill: none; stroke: rgba(255, 220, 168, .38); stroke-width: 4.5; stroke-linecap: round; }
@@ -280,6 +281,7 @@ svg {
 .storybook-crown-shadow { fill: rgba(47, 84, 45, .18); filter: blur(1px); }
 .storybook-crown-base { fill: url(#storybook-leaf); opacity: .52; stroke: rgba(255,255,255,.18); stroke-width: 1.4; }
 .storybook-inner-branches path { fill: none; stroke: rgba(83, 58, 36, .24); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.storybook-aerial-roots path { fill: none; stroke: rgba(103, 75, 49, .42); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 2 5; }
 .storybook-leaf-cluster path { fill: url(#storybook-leaf); stroke: rgba(255,255,255,.28); stroke-width: 1.2; }
 .storybook-leaf-cluster.tone-1 { opacity: .92; filter: hue-rotate(8deg) saturate(.98); }
 .storybook-leaf-cluster.tone-2 { opacity: .86; filter: hue-rotate(-12deg) saturate(1.04); }

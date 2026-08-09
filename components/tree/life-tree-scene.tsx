@@ -4,8 +4,8 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
   const stats = renderData?.stats
   const elements = renderData?.elements
   const height = renderData?.tree.height ?? 2.16
-  const heightScale = clamp(height / 2.4, 0.78, 1.42)
-  const crownScale = clamp((stats?.branchPower ?? 72) / 82, 0.9, 1.26)
+  const heightScale = clamp(height / 2.7, 0.74, 1.26)
+  const crownScale = clamp((stats?.branchPower ?? 72) / 86, 0.9, 1.18)
   const leafCount = Math.min(elements?.leaves ?? 96, 140)
   const flowerCount = Math.min(elements?.flowers ?? 0, 14)
   const fruitCount = Math.min(elements?.fruits ?? 0, 12)
@@ -93,27 +93,31 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
           {rootPaths.map((d) => <path d={d} key={d} />)}
         </g>
 
-        <g className="storybook-branches" transform={`translate(0 ${54 - heightScale * 40}) scale(1 ${heightScale})`}>
-          <path className="storybook-trunk shadow" d="M284 500 C294 430 300 372 307 322 C313 275 318 238 309 204 C329 232 343 274 349 322 C358 392 360 442 372 500 Z" />
-          <path className="storybook-trunk" d="M290 500 C300 430 305 372 313 322 C319 275 322 238 316 207 C332 231 346 274 352 322 C362 392 364 442 376 500 Z" />
-          <path className="storybook-bark" d="M319 480 C321 410 325 346 331 290 C334 258 329 231 321 214" />
-          <path className="storybook-bark soft" d="M303 462 C310 420 309 379 316 338 C320 312 320 281 315 252" />
-          <path className="storybook-bark dark" d="M352 480 C344 433 345 389 340 340 C337 306 332 260 320 220" />
-          <path className="storybook-branch thick" d="M326 344 C283 316 250 281 216 238" />
-          <path className="storybook-branch thick" d="M338 330 C386 304 424 264 462 214" />
-          <path className="storybook-branch mid" d="M327 304 C318 264 307 232 286 192" />
-          <path className="storybook-branch thin" d="M332 375 C378 365 417 346 458 314" />
+        <g className="storybook-branches banyan" transform={`translate(0 ${52 - heightScale * 34}) scale(1 ${heightScale})`}>
+          <path className="storybook-trunk shadow" d="M268 500 C286 438 292 382 300 329 C307 277 315 238 306 198 C327 226 343 273 350 328 C359 390 366 444 392 500 Z" />
+          <path className="storybook-trunk" d="M276 500 C292 438 298 383 307 329 C315 276 321 238 314 199 C338 224 356 272 363 328 C372 389 378 443 402 500 Z" />
+          <path className="storybook-bark" d="M324 480 C323 420 328 362 333 308 C337 266 331 229 318 205" />
+          <path className="storybook-bark soft" d="M296 463 C309 416 311 374 318 333 C323 297 322 255 314 218" />
+          <path className="storybook-bark dark" d="M369 481 C352 432 352 385 345 335 C340 297 332 248 319 210" />
+          <path className="storybook-branch thick" d="M326 334 C276 306 230 281 170 238" />
+          <path className="storybook-branch thick" d="M345 326 C402 297 451 270 512 230" />
+          <path className="storybook-branch mid" d="M323 292 C299 254 279 225 244 191" />
+          <path className="storybook-branch mid" d="M346 289 C383 256 419 224 458 184" />
+          <path className="storybook-branch thin" d="M337 368 C397 356 453 334 511 302" />
         </g>
 
         <g className="storybook-crown" transform={`translate(320 246) scale(${crownScale}) translate(-320 -246)`}>
-          <path className="storybook-crown-shadow" d="M150 294 C183 374 278 404 382 377 C476 354 518 287 493 214 C516 284 466 357 376 387 C278 419 183 383 150 294Z" />
-          <path className="storybook-crown-base" d="M166 285 C149 230 181 187 232 181 C250 125 319 103 368 141 C421 135 465 174 470 224 C521 247 514 315 462 340 C432 390 353 401 319 361 C272 392 198 361 199 313 C183 310 171 300 166 285Z" />
+          <path className="storybook-crown-shadow" d="M100 292 C149 377 263 404 386 380 C510 356 573 290 538 216 C584 290 519 365 390 395 C260 425 143 389 100 292Z" />
+          <path className="storybook-crown-base" d="M116 282 C96 227 134 184 199 181 C226 130 296 116 343 145 C404 122 476 151 492 211 C558 229 566 296 514 329 C479 383 394 394 350 362 C290 400 202 371 190 319 C153 322 126 307 116 282Z" />
           <g className="storybook-inner-branches">
             {innerBranchPaths.map((d) => <path d={d} key={d} />)}
           </g>
           {crownClusters.map((cluster, index) => <CrownCluster cluster={cluster} key={index} />)}
           <g className="storybook-leaf-veins">
             {leafVeins.map((d) => <path d={d} key={d} />)}
+          </g>
+          <g className="storybook-aerial-roots">
+            {aerialRootPaths.map((d) => <path d={d} key={d} />)}
           </g>
           {Array.from({ length: leafCount }).map((_, index) => {
             const point = leafPoint(index, leafCount)
@@ -238,18 +242,26 @@ const meadowStrokes = [
 ]
 
 const leafVeins = [
-  "M230 238 C277 214 336 211 386 231",
-  "M204 291 C264 265 339 264 420 289",
+  "M176 239 C238 214 330 208 438 232",
+  "M150 290 C236 264 360 263 486 289",
   "M282 172 C315 214 341 261 354 317",
-  "M436 234 C397 260 368 296 347 342",
-  "M186 274 C220 286 250 307 276 337",
+  "M462 226 C414 258 373 296 347 342",
+  "M151 274 C205 284 252 306 289 340",
 ]
 
 const innerBranchPaths = [
-  "M322 329 C282 297 246 267 205 222",
-  "M334 320 C379 294 421 258 464 207",
-  "M320 296 C314 254 301 219 279 178",
-  "M338 358 C382 346 421 325 461 293",
+  "M322 329 C270 299 222 272 154 230",
+  "M334 320 C397 294 449 261 522 217",
+  "M318 296 C298 260 273 225 232 190",
+  "M342 358 C409 347 464 328 528 295",
+]
+
+const aerialRootPaths = [
+  "M205 258 C200 315 198 380 202 500",
+  "M252 245 C248 315 249 392 244 503",
+  "M395 244 C401 317 399 398 405 503",
+  "M453 264 C462 333 464 407 468 500",
+  "M323 282 C322 346 321 420 319 505",
 ]
 
 const airMotes = [
@@ -294,26 +306,28 @@ const crownClusterShapes = [
 ] as const
 
 const crownClusters: CrownClusterData[] = [
-  { x: 320, y: 154, scale: 0.88, rotate: -2, shape: 2, tone: 0 },
-  { x: 270, y: 188, scale: 0.92, rotate: -10, shape: 1, tone: 1 },
-  { x: 368, y: 190, scale: 0.94, rotate: 8, shape: 0, tone: 0 },
-  { x: 225, y: 235, scale: 0.96, rotate: -9, shape: 0, tone: 2 },
-  { x: 308, y: 232, scale: 1.12, rotate: 3, shape: 2, tone: 0 },
-  { x: 410, y: 235, scale: 0.96, rotate: 10, shape: 1, tone: 1 },
-  { x: 196, y: 287, scale: 0.78, rotate: 8, shape: 1, tone: 2 },
-  { x: 270, y: 286, scale: 1.02, rotate: 5, shape: 2, tone: 3 },
-  { x: 350, y: 286, scale: 1.08, rotate: -5, shape: 0, tone: 0 },
-  { x: 441, y: 286, scale: 0.8, rotate: -8, shape: 2, tone: 2 },
-  { x: 252, y: 334, scale: 0.78, rotate: 12, shape: 0, tone: 3 },
-  { x: 326, y: 340, scale: 0.92, rotate: -2, shape: 1, tone: 1 },
-  { x: 395, y: 333, scale: 0.78, rotate: -12, shape: 2, tone: 3 },
+  { x: 314, y: 160, scale: 0.9, rotate: -2, shape: 2, tone: 0 },
+  { x: 238, y: 194, scale: 0.96, rotate: -8, shape: 1, tone: 1 },
+  { x: 386, y: 194, scale: 0.98, rotate: 8, shape: 0, tone: 0 },
+  { x: 158, y: 244, scale: 0.84, rotate: -8, shape: 0, tone: 2 },
+  { x: 248, y: 238, scale: 1.08, rotate: 4, shape: 2, tone: 0 },
+  { x: 362, y: 235, scale: 1.12, rotate: -4, shape: 1, tone: 1 },
+  { x: 482, y: 248, scale: 0.86, rotate: 10, shape: 2, tone: 2 },
+  { x: 138, y: 299, scale: 0.72, rotate: 8, shape: 1, tone: 2 },
+  { x: 231, y: 296, scale: 0.98, rotate: 5, shape: 2, tone: 3 },
+  { x: 326, y: 294, scale: 1.12, rotate: -2, shape: 0, tone: 0 },
+  { x: 430, y: 297, scale: 0.96, rotate: -8, shape: 2, tone: 2 },
+  { x: 520, y: 300, scale: 0.7, rotate: -10, shape: 0, tone: 1 },
+  { x: 256, y: 342, scale: 0.76, rotate: 12, shape: 0, tone: 3 },
+  { x: 346, y: 344, scale: 0.86, rotate: -2, shape: 1, tone: 1 },
+  { x: 424, y: 338, scale: 0.72, rotate: -12, shape: 2, tone: 3 },
 ]
 
 function leafPoint(index: number, total: number) {
   const angle = index * 2.39996
-  const radius = Math.sqrt(index / total) * 134
-  const x = 320 + Math.cos(angle) * radius * 0.98
-  const y = 260 + Math.sin(angle) * radius * 0.68
+  const radius = Math.sqrt(index / total) * 156
+  const x = 320 + Math.cos(angle) * radius * 1.22
+  const y = 264 + Math.sin(angle) * radius * 0.58
   return {
     x,
     y,
