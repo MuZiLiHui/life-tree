@@ -81,20 +81,20 @@ model TreeStats {
 }
 
 model DailyGrowth {
-  id            String   @id @default(uuid()) @db.Uuid
-  treeId        String   @map("tree_id") @db.Uuid
-  date          DateTime
-  sleepHours    Float?   @map("sleep_hours")
-  sportMinutes  Int?     @map("sport_minutes")
-  readingMinutes Int?    @map("reading_minutes")
-  wealthAction  WealthAction? @map("wealth_action")
-  sleepScore    Int      @map("sleep_score")
-  sportScore    Int      @map("sport_score")
-  readingScore  Int      @map("reading_score")
-  wealthScore   Int      @map("wealth_score")
-  growthPoints  Float    @map("growth_points")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  id             String        @id @default(uuid()) @db.Uuid
+  treeId         String        @map("tree_id") @db.Uuid
+  date           DateTime
+  sleepHours     Float?        @map("sleep_hours")
+  sportMinutes   Int?          @map("sport_minutes")
+  readingMinutes Int?          @map("reading_minutes")
+  wealthAction   WealthAction? @map("wealth_action")
+  sleepScore     Int           @map("sleep_score")
+  sportScore     Int           @map("sport_score")
+  readingScore   Int           @map("reading_score")
+  wealthScore    Int           @map("wealth_score")
+  growthPoints   Float         @map("growth_points")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
 
   tree Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
 

@@ -335,6 +335,25 @@ function NoticeBar({ tone, message, busy }: { tone: NoticeTone; message: string;
   )
 }
 
+function getGrowthMetrics(growth: DailyGrowth | null): GrowthMetrics | null {
+  if (!growth) return null
+  if (
+    growth.sleepHours === undefined ||
+    growth.sportMinutes === undefined ||
+    growth.readingMinutes === undefined ||
+    growth.wealthAction === undefined
+  ) {
+    return null
+  }
+
+  return {
+    sleepHours: growth.sleepHours,
+    sportMinutes: growth.sportMinutes,
+    readingMinutes: growth.readingMinutes,
+    wealthAction: growth.wealthAction,
+  }
+}
+
 function ProfilePanel({ user }: { user: UserProfile | null }) {
   if (!user) return null
 

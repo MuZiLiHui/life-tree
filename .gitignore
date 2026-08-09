@@ -1,0 +1,25 @@
+# env
+.env
+.env*.local
+
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# prisma generated client cache
+node_modules/.prisma/
+
+# typescript
+*.tsbuildinfo
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# system
+.DS_Store
