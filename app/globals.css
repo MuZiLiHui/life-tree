@@ -324,6 +324,57 @@ svg {
   line-height: 1.55;
 }
 
+.spirit-chat {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.spirit-answer {
+  border: 1px solid rgba(47, 125, 82, .14);
+  border-radius: 8px;
+  background: rgba(238, 247, 238, .62);
+  color: #4e6258;
+  padding: 9px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.spirit-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.spirit-quick-actions button,
+.spirit-chat-form button {
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fffaf1;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 7px 9px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.spirit-chat-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+
+.spirit-chat-form input {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 253, 249, .9);
+  color: var(--ink);
+  padding: 8px 9px;
+  font-size: 13px;
+}
+
 .stat {
   min-width: 0;
   border-top: 1px solid var(--line);
