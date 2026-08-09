@@ -83,7 +83,7 @@ button, input { font: inherit; }
 
 .side-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
   position: sticky;
   top: 8px;
@@ -101,7 +101,7 @@ button, input { font: inherit; }
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  padding: 8px 6px;
+  padding: 8px 4px;
   font-size: 13px;
   font-weight: 650;
 }

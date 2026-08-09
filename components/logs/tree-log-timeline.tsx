@@ -1,12 +1,20 @@
 import type { TreeLog } from "@/lib/life-tree/types"
 
-export function TreeLogTimeline({ logs }: { logs: TreeLog[] }) {
+export function TreeLogTimeline({
+  logs,
+  title = "生命树日志",
+  emptyText = "暂无日志",
+}: {
+  logs: TreeLog[]
+  title?: string
+  emptyText?: string
+}) {
   return (
     <section className="panel log-panel">
-      <h2>生命树日志</h2>
+      <h2>{title}</h2>
       <div className="logs">
         {logs.length === 0 ? (
-          <div className="empty-log">暂无日志</div>
+          <div className="empty-log">{emptyText}</div>
         ) : (
           logs.map((log) => (
             <article className={isTreeDiary(log) ? "log-item tree-diary" : "log-item"} key={log.id}>

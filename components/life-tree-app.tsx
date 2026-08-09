@@ -30,13 +30,14 @@ type GrowthResponse = {
   render: TreeRenderData
 }
 
-type SideTab = "growth" | "events" | "settings" | "logs"
+type SideTab = "growth" | "events" | "diary" | "settings" | "logs"
 type NoticeTone = "info" | "success" | "error"
 
 export function LifeTreeApp() {
   const [renderData, setRenderData] = useState<TreeRenderData | null>(null)
   const [onboardingStep, setOnboardingStep] = useState<"profile" | "tree" | null>(null)
   const [logs, setLogs] = useState<TreeLog[]>([])
+  const [diaryLogs, setDiaryLogs] = useState<TreeLog[]>([])
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState("正在唤醒生命树。")
@@ -69,8 +70,9 @@ export function LifeTreeApp() {
       setRenderData(treeRender)
     }
 
-    const [logsJson, selectedGrowthJson, growthHistoryJson, growthCalendarJson, weeklyGoalJson, userJson, lifeEventsJson] = await Promise.all([
+    const [logsJson, diaryLogsJson, selectedGrowthJson, growthHistoryJson, growthCalendarJson, weeklyGoalJson, userJson, lifeEventsJson] = await Promise.all([
       fetchOptionalJson<{ items: TreeLog[] }>("/api/v1/tree/logs?limit=20"),
+      fetchOptionalJson<{ items: TreeLog[] }>("/api/v1/tree/logs?limit=30&kind=tree_diary"),
       fetchOptionalJson<{ item: DailyGrowth | null }>(`/api/v1/daily-growth?date=${selectedDate}`),
       fetchOptionalJson<{ items: DailyGrowth[]; summary: GrowthSummary }>("/api/v1/daily-growth?days=7"),
       fetchOptionalJson<{ items: DailyGrowth[]; summary: GrowthSummary }>("/api/v1/daily-growth?days=30"),
@@ -80,6 +82,7 @@ export function LifeTreeApp() {
     ])
 
     if (logsJson) setLogs(logsJson.items ?? [])
+    if (diaryLogsJson) setDiaryLogs(diaryLogsJson.items ?? [])
     setSelectedDateGrowth(selectedGrowthJson?.item ?? null)
     if (userJson) setUser(userJson.user)
     if (growthHistoryJson) {
@@ -283,6 +286,7 @@ export function LifeTreeApp() {
         <nav className="side-tabs" aria-label="侧栏视图">
           <button className={activeTab === "growth" ? "active" : ""} type="button" onClick={() => setActiveTab("growth")}>成长</button>
           <button className={activeTab === "events" ? "active" : ""} type="button" onClick={() => setActiveTab("events")}>事件</button>
+          <button className={activeTab === "diary" ? "active" : ""} type="button" onClick={() => setActiveTab("diary")}>日记</button>
           <button className={activeTab === "settings" ? "active" : ""} type="button" onClick={() => setActiveTab("settings")}>设置</button>
           <button className={activeTab === "logs" ? "active" : ""} type="button" onClick={() => setActiveTab("logs")}>日志</button>
         </nav>
@@ -329,6 +333,8 @@ export function LifeTreeApp() {
             <SettingsPanel user={user} renderData={renderData} busy={submitting} onSaveProfile={handleSaveProfile} onSaveTreeName={handleSaveTreeName} />
           </>
         ) : null}
+
+        {activeTab === "diary" ? <TreeLogTimeline logs={diaryLogs} title="树灵日记" emptyText="还没有日记。记录一次成长后，树灵会写下当天的感觉。" /> : null}
 
         {activeTab === "logs" ? <TreeLogTimeline logs={logs} /> : null}
       </aside>

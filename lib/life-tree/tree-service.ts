@@ -188,13 +188,21 @@ export async function getTreeRender() {
   return { needsOnboarding: false as const, ...buildTreeRenderData(bundle) }
 }
 
-export async function getTreeLogs(limit = 20) {
+export async function getTreeLogs(limit = 20, kind?: "tree_diary") {
   const state = await getOnboardingState()
   if (!state.hasProfile || !state.hasTree) return []
 
   const tree = await prisma.tree.findUniqueOrThrow({ where: { userId: demoUserId } })
+  const where: Prisma.TreeLogWhereInput = { treeId: tree.id }
+  if (kind) {
+    where.metadata = {
+      path: ["kind"],
+      equals: kind,
+    }
+  }
+
   const logs = await prisma.treeLog.findMany({
-    where: { treeId: tree.id },
+    where,
     orderBy: { createdAt: "desc" },
     take: limit,
   })
