@@ -46,6 +46,7 @@ export function LifeTreeApp() {
   const [lifeEvents, setLifeEvents] = useState<LifeEvent[]>([])
   const [growthItems, setGrowthItems] = useState<DailyGrowth[]>([])
   const [growthSummary, setGrowthSummary] = useState<GrowthSummary | null>(null)
+  const [growthCalendarItems, setGrowthCalendarItems] = useState<DailyGrowth[]>([])
   const [activeTab, setActiveTab] = useState<SideTab>("growth")
   const today = useMemo(() => new Date().toISOString().slice(0, 10), [])
   const [selectedDate, setSelectedDate] = useState(today)
@@ -66,10 +67,11 @@ export function LifeTreeApp() {
       setRenderData(treeRender)
     }
 
-    const [logsJson, selectedGrowthJson, growthHistoryJson, userJson, lifeEventsJson] = await Promise.all([
+    const [logsJson, selectedGrowthJson, growthHistoryJson, growthCalendarJson, userJson, lifeEventsJson] = await Promise.all([
       fetchOptionalJson<{ items: TreeLog[] }>("/api/v1/tree/logs?limit=20"),
       fetchOptionalJson<{ item: DailyGrowth | null }>(`/api/v1/daily-growth?date=${selectedDate}`),
       fetchOptionalJson<{ items: DailyGrowth[]; summary: GrowthSummary }>("/api/v1/daily-growth?days=7"),
+      fetchOptionalJson<{ items: DailyGrowth[]; summary: GrowthSummary }>("/api/v1/daily-growth?days=30"),
       fetchOptionalJson<{ user: UserProfile | null }>("/api/v1/me"),
       fetchOptionalJson<{ items: LifeEvent[] }>("/api/v1/life-events?limit=20"),
     ])
@@ -81,6 +83,7 @@ export function LifeTreeApp() {
       setGrowthItems(growthHistoryJson.items ?? [])
       setGrowthSummary(growthHistoryJson.summary ?? null)
     }
+    if (growthCalendarJson) setGrowthCalendarItems(growthCalendarJson.items ?? [])
     if (lifeEventsJson) setLifeEvents(lifeEventsJson.items ?? [])
   }
 
@@ -277,7 +280,7 @@ export function LifeTreeApp() {
               </div>
             </section>
             <GrowthSummaryPanel items={growthItems} summary={growthSummary} />
-            <GrowthHistoryPanel items={growthItems} selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+            <GrowthHistoryPanel items={growthCalendarItems} selectedDate={selectedDate} onSelectDate={setSelectedDate} />
           </>
         ) : null}
 
