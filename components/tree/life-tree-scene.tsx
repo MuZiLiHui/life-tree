@@ -13,11 +13,24 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
     <div className={`visual-wrap banyan-stage season-${season.toLowerCase()} ${isGrowing ? "growing" : ""}`}>
       <img className="banyan-photo" src="/assets/banyan-tree-auroville.jpg" alt="真实榕树生命树" />
       <div className="banyan-photo-wash" />
+      <div className="banyan-paint-layer" />
       <div className="banyan-wisdom-glow" style={{ opacity: wisdomGlow }} />
       <svg className="banyan-overlay" viewBox="0 0 640 560" role="img" aria-label="生命树成长元素">
+        <defs>
+          <filter id="banyan-soft-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path className="banyan-canopy-glaze" d="M114 255 C136 168 236 109 343 132 C454 111 550 179 560 266 C531 340 429 368 340 342 C245 372 144 333 114 255Z" />
+
         <g className="banyan-light-points">
           {Array.from({ length: lightCount }).map((_, index) => {
-            const point = canopyPoint(index, lightCount, 188, 0.42)
+            const point = canopyPoint(index, lightCount, 170, 0.35)
             return <circle cx={point.x} cy={point.y} r={point.r} key={index} />
           })}
         </g>
@@ -42,6 +55,7 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
           <path d="M313 494 C312 518 312 536 313 552" />
         </g>
       </svg>
+      <div className="banyan-vignette" />
       <span className="image-credit">Banyan tree photo: Pinkpanther0, CC BY-SA 4.0</span>
     </div>
   )
@@ -72,8 +86,8 @@ function canopyPoint(index: number, total: number, radius: number, yScale: numbe
   const angle = index * 2.39996 + offset
   const distance = Math.sqrt((index + 1) / (total + 1)) * radius
   return {
-    x: 320 + Math.cos(angle) * distance * 1.18,
-    y: 228 + Math.sin(angle) * distance * yScale,
+    x: 334 + Math.cos(angle) * distance * 1.28,
+    y: 226 + Math.sin(angle) * distance * yScale,
     r: 2 + (index % 3) * 0.7,
   }
 }
