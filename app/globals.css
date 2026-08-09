@@ -234,7 +234,7 @@ h2 { margin-bottom: 10px; font-size: 16px; line-height: 1.2; }
   border-radius: 8px;
 }
 
-.fitness-stage { background: #050706; }
+.storybook-stage { background: #f8f4df; }
 
 svg {
   width: min(100%, 650px);
@@ -245,30 +245,39 @@ svg {
   z-index: 1;
 }
 
-.fitness-bg { fill: url(#fitness-bg); }
-.fitness-grid line { stroke: rgba(255,255,255,.055); stroke-width: 1; }
-.fitness-ring-track { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 13; }
-.fitness-ring { fill: none; stroke-linecap: round; filter: url(#fitness-glow); }
-.fitness-ground { fill: rgba(255,255,255,.08); filter: blur(.4px); }
-.fitness-roots path { fill: none; stroke: #00d4ff; stroke-width: 4; stroke-linecap: round; filter: url(#fitness-glow); }
-.fitness-tree { filter: url(#fitness-glow); }
-.fitness-trunk,
-.fitness-trunk-glow { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.fitness-trunk-glow { stroke: rgba(48, 209, 88, .22); stroke-width: 26; filter: url(#soft-glow); }
-.fitness-trunk { stroke: url(#fitness-trunk); stroke-width: 13; }
-.fitness-trunk.alt { stroke-width: 9; opacity: .86; }
-.fitness-trunk.fine { stroke-width: 5; opacity: .64; }
-.energy-crown { filter: url(#soft-glow); transform-origin: 320px 242px; }
-.energy-leaf { opacity: .82; mix-blend-mode: screen; }
-.fitness-events { filter: url(#fitness-glow); }
-.fitness-flower { fill: #ff2d55; stroke: rgba(255,255,255,.78); stroke-width: 1.4; }
-.fitness-fruit { fill: #ff9f0a; stroke: rgba(255,255,255,.72); stroke-width: 1.4; }
-.fitness-bird { fill: #64d2ff; filter: url(#fitness-glow); }
-.growing .energy-crown,
-.growing .fitness-rings { animation: grow-pop .72s ease-out; }
+.storybook-sky { fill: url(#storybook-sky); }
+.storybook-sun { fill: url(#storybook-sun); }
+.storybook-clouds { fill: rgba(255,255,255,.74); filter: url(#paint-soft); }
+.storybook-hill.back { fill: #b8d89d; opacity: .78; }
+.storybook-hill.front { fill: #8fbe70; }
+.storybook-shadow { fill: rgba(75, 103, 56, .18); filter: blur(.6px); }
+.storybook-roots path { fill: none; stroke: #7c694d; stroke-width: 4; stroke-linecap: round; opacity: .8; }
+.storybook-branches { filter: drop-shadow(0 8px 10px rgba(71, 52, 31, .15)); }
+.storybook-trunk { fill: url(#storybook-trunk); stroke: #5c3f2b; stroke-width: 1.6; }
+.storybook-trunk.shadow { fill: #4e3423; opacity: .26; stroke: none; }
+.storybook-bark { fill: none; stroke: rgba(255, 220, 168, .38); stroke-width: 4.5; stroke-linecap: round; }
+.storybook-branch { fill: none; stroke: #6e4b32; stroke-linecap: round; stroke-linejoin: round; }
+.storybook-branch.thick { stroke-width: 13; }
+.storybook-branch.mid { stroke-width: 9; opacity: .88; }
+.storybook-branch.thin { stroke-width: 7; opacity: .68; }
+.storybook-crown { transform-origin: 320px 246px; filter: drop-shadow(0 18px 18px rgba(58, 93, 45, .18)); }
+.storybook-leaf-blob { fill: url(#storybook-leaf); stroke: rgba(255,255,255,.24); stroke-width: 1; }
+.storybook-leaf-blob.tone-1 { opacity: .9; filter: hue-rotate(8deg) saturate(.96); }
+.storybook-leaf-blob.tone-2 { opacity: .84; filter: hue-rotate(-12deg) saturate(1.04); }
+.storybook-leaf-blob.tone-3 { opacity: .78; filter: brightness(1.04); }
+.storybook-leaf-dot { fill: #dcefb0; opacity: .62; }
+.storybook-assets { filter: drop-shadow(0 3px 4px rgba(89, 61, 36, .16)); }
+.storybook-flower { fill: #e9959f; stroke: #fff7ec; stroke-width: .8; }
+.storybook-flower .core { fill: #f4ce70; stroke: none; }
+.storybook-fruit circle { fill: #d8a642; stroke: #8a6327; stroke-width: 1.2; }
+.storybook-fruit path { fill: none; stroke: #6c4b2e; stroke-width: 1.3; stroke-linecap: round; }
+.storybook-lights { fill: rgba(255, 246, 183, .86); filter: url(#warm-glow); animation: light-drift 5s ease-in-out infinite; }
+.storybook-bird { fill: #3e6f87; opacity: .9; }
+.growing .storybook-crown { animation: grow-pop .72s ease-out; }
 
 @keyframes aura-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 @keyframes grow-pop { 0% { transform: scale(.98); } 55% { transform: scale(1.025); } 100% { transform: scale(1); } }
+@keyframes light-drift { 0%,100% { transform: translateY(0); opacity: .72; } 50% { transform: translateY(-5px); opacity: 1; } }
 
 .stats-grid {
   display: grid;

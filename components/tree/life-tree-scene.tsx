@@ -4,42 +4,42 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
   const stats = renderData?.stats
   const elements = renderData?.elements
   const height = renderData?.tree.height ?? 2.16
-  const heightScale = clamp(height / 2.4, 0.8, 1.42)
-  const crownScale = clamp((stats?.branchPower ?? 70) / 82, 0.88, 1.24)
-  const leafCount = Math.min(elements?.leaves ?? 96, 132)
+  const heightScale = clamp(height / 2.4, 0.78, 1.42)
+  const crownScale = clamp((stats?.branchPower ?? 72) / 82, 0.9, 1.26)
+  const leafCount = Math.min(elements?.leaves ?? 96, 140)
+  const flowerCount = Math.min(elements?.flowers ?? 0, 14)
   const fruitCount = Math.min(elements?.fruits ?? 0, 12)
-  const flowerCount = Math.min(elements?.flowers ?? 0, 12)
-  const rootOpacity = clamp((stats?.rootPower ?? 70) / 130, 0.36, 0.92)
-  const glowOpacity = clamp((stats?.wisdomPower ?? 80) / 150, 0.32, 0.92)
-  const rings = [
-    { label: "root", color: "#ff2d55", value: stats?.rootPower ?? 70, radius: 212, width: 14, dashOffset: 0 },
-    { label: "branch", color: "#a3ff12", value: stats?.branchPower ?? 70, radius: 190, width: 13, dashOffset: 36 },
-    { label: "wisdom", color: "#00d4ff", value: stats?.wisdomPower ?? 70, radius: 168, width: 12, dashOffset: 74 },
-  ]
+  const rootOpacity = clamp((stats?.rootPower ?? 70) / 140, 0.26, 0.86)
+  const lightCount = Math.round(clamp((stats?.wisdomPower ?? 76) / 8, 8, 18))
 
   return (
-    <div className={`visual-wrap fitness-stage ${isGrowing ? "growing" : ""}`}>
-      <svg viewBox="0 0 640 560" role="img" aria-label="Apple Fitness 风格生命树视觉">
+    <div className={`visual-wrap storybook-stage ${isGrowing ? "growing" : ""}`}>
+      <svg viewBox="0 0 640 560" role="img" aria-label="治愈手绘风生命树视觉">
         <defs>
-          <radialGradient id="fitness-bg" cx="50%" cy="46%" r="68%">
-            <stop offset="0%" stopColor="#21362d" />
-            <stop offset="52%" stopColor="#111a18" />
-            <stop offset="100%" stopColor="#050706" />
-          </radialGradient>
-          <linearGradient id="fitness-trunk" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#d5ff55" />
-            <stop offset="46%" stopColor="#36f5a6" />
-            <stop offset="100%" stopColor="#00d4ff" />
+          <linearGradient id="storybook-sky" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="#bfe3ee" />
+            <stop offset="54%" stopColor="#f4edd3" />
+            <stop offset="100%" stopColor="#f8f4df" />
           </linearGradient>
-          <filter id="fitness-glow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
+          <radialGradient id="storybook-sun" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fff7b2" stopOpacity="0.92" />
+            <stop offset="100%" stopColor="#fff7b2" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="storybook-trunk" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0%" stopColor="#a66b3f" />
+            <stop offset="58%" stopColor="#7b5538" />
+            <stop offset="100%" stopColor="#543926" />
+          </linearGradient>
+          <radialGradient id="storybook-leaf" cx="42%" cy="30%" r="78%">
+            <stop offset="0%" stopColor="#d7eaa5" />
+            <stop offset="48%" stopColor="#8fc46f" />
+            <stop offset="100%" stopColor="#4f8d58" />
+          </radialGradient>
+          <filter id="paint-soft" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="1.2" />
           </filter>
-          <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="12" result="blur" />
+          <filter id="warm-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="6" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -47,92 +47,119 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
           </filter>
         </defs>
 
-        <rect className="fitness-bg" x="0" y="0" width="640" height="560" rx="32" />
-        <g className="fitness-grid">
-          {Array.from({ length: 9 }).map((_, index) => <line x1={80 + index * 60} y1="72" x2={80 + index * 60} y2="500" key={`v-${index}`} />)}
-          {Array.from({ length: 7 }).map((_, index) => <line x1="76" y1={98 + index * 58} x2="564" y2={98 + index * 58} key={`h-${index}`} />)}
+        <rect className="storybook-sky" x="0" y="0" width="640" height="560" rx="28" />
+        <circle className="storybook-sun" cx="500" cy="108" r="84" />
+        <g className="storybook-clouds">
+          <Cloud x={116} y={102} scale={0.82} />
+          <Cloud x={472} y={172} scale={0.62} />
         </g>
+        <path className="storybook-hill back" d="M-34 408 C88 352 188 374 288 409 C394 446 472 378 674 412 L674 560 L-34 560 Z" />
+        <path className="storybook-hill front" d="M-44 456 C94 409 204 430 320 460 C444 492 515 438 684 454 L684 560 L-44 560 Z" />
+        <ellipse className="storybook-shadow" cx="320" cy="502" rx="210" ry="28" />
 
-        <g className="fitness-rings" transform="translate(320 276) rotate(-92)">
-          {rings.map((ring) => (
-            <g key={ring.label}>
-              <circle className="fitness-ring-track" r={ring.radius} />
-              <circle
-                className="fitness-ring"
-                r={ring.radius}
-                stroke={ring.color}
-                strokeWidth={ring.width}
-                strokeDasharray={`${arcLength(ring.radius, ring.value)} ${arcLength(ring.radius, 100)}`}
-                strokeDashoffset={-ring.dashOffset}
-              />
-            </g>
-          ))}
-        </g>
-
-        <ellipse className="fitness-ground" cx="320" cy="486" rx="176" ry="28" />
-        <g className="fitness-roots" style={{ opacity: rootOpacity }}>
+        <g className="storybook-roots" style={{ opacity: rootOpacity }}>
           {rootPaths.map((d) => <path d={d} key={d} />)}
         </g>
 
-        <g className="fitness-tree" transform={`translate(0 ${58 - heightScale * 42}) scale(1 ${heightScale})`}>
-          <path className="fitness-trunk-glow" d="M320 484 C322 420 319 368 318 324 C317 274 332 240 348 202" />
-          <path className="fitness-trunk" d="M320 484 C322 420 319 368 318 324 C317 274 332 240 348 202" />
-          <path className="fitness-trunk alt" d="M320 438 C302 386 285 345 260 304 C239 270 224 240 218 206" />
-          <path className="fitness-trunk alt" d="M322 388 C356 352 390 318 421 270 C437 246 452 224 472 200" />
-          <path className="fitness-trunk fine" d="M318 335 C303 300 292 260 293 222" />
-          <path className="fitness-trunk fine" d="M326 330 C360 302 381 278 392 240" />
+        <g className="storybook-branches" transform={`translate(0 ${54 - heightScale * 40}) scale(1 ${heightScale})`}>
+          <path className="storybook-trunk shadow" d="M284 500 C294 430 300 372 307 322 C313 275 318 238 309 204 C329 232 343 274 349 322 C358 392 360 442 372 500 Z" />
+          <path className="storybook-trunk" d="M290 500 C300 430 305 372 313 322 C319 275 322 238 316 207 C332 231 346 274 352 322 C362 392 364 442 376 500 Z" />
+          <path className="storybook-bark" d="M319 480 C321 410 325 346 331 290 C334 258 329 231 321 214" />
+          <path className="storybook-branch thick" d="M326 344 C283 316 250 281 216 238" />
+          <path className="storybook-branch thick" d="M338 330 C386 304 424 264 462 214" />
+          <path className="storybook-branch mid" d="M327 304 C318 264 307 232 286 192" />
+          <path className="storybook-branch thin" d="M332 375 C378 365 417 346 458 314" />
         </g>
 
-        <g className="energy-crown" transform={`translate(320 242) scale(${crownScale}) translate(-320 -242)`} style={{ opacity: glowOpacity }}>
+        <g className="storybook-crown" transform={`translate(320 246) scale(${crownScale}) translate(-320 -246)`}>
+          {crownBlobs.map((blob, index) => <path className={`storybook-leaf-blob tone-${index % 4}`} d={blob.d} transform={blob.transform} key={index} />)}
           {Array.from({ length: leafCount }).map((_, index) => {
-            const point = energyPoint(index, leafCount)
-            return <EnergyLeaf {...point} key={index} />
+            const point = leafPoint(index, leafCount)
+            return <ellipse className="storybook-leaf-dot" cx={point.x} cy={point.y} rx={point.rx} ry={point.ry} transform={`rotate(${point.rotate} ${point.x} ${point.y})`} key={index} />
           })}
         </g>
 
-        <g className="fitness-events" transform={`translate(320 242) scale(${crownScale}) translate(-320 -242)`}>
+        <g className="storybook-assets" transform={`translate(320 246) scale(${crownScale}) translate(-320 -246)`}>
           {Array.from({ length: flowerCount }).map((_, index) => {
-            const point = orbitPoint(index, flowerCount || 1, 78, 0.72, 0.5)
-            return <circle className="fitness-flower" cx={point.x} cy={point.y} r="5" key={index} />
+            const point = orbitPoint(index, flowerCount || 1, 82, 0.68, 0.35)
+            return <Flower cx={point.x} cy={point.y} key={index} />
           })}
           {Array.from({ length: fruitCount }).map((_, index) => {
-            const point = orbitPoint(index, fruitCount || 1, 98, 0.62, 1.2)
-            return <circle className="fitness-fruit" cx={point.x} cy={point.y + 18} r="7" key={index} />
+            const point = orbitPoint(index, fruitCount || 1, 98, 0.6, 1.1)
+            return <Fruit cx={point.x} cy={point.y + 22} key={index} />
           })}
         </g>
 
-        {(elements?.birds ?? 0) > 0 && <path className="fitness-bird" d="M474 166 c10 -13 28 -10 34 2 c-15 -4 -25 2 -34 13 c-9 -11 -20 -17 -35 -13 c8 -13 25 -14 35 -2z" />}
+        <g className="storybook-lights">
+          {Array.from({ length: lightCount }).map((_, index) => {
+            const point = lightPoint(index, lightCount)
+            return <circle cx={point.x} cy={point.y} r={point.r} key={index} />
+          })}
+        </g>
+
+        {(elements?.birds ?? 0) > 0 && <path className="storybook-bird" d="M470 154 c10 -12 25 -9 31 2 c-13 -4 -22 2 -31 12 c-8 -10 -18 -16 -31 -12 c7 -12 22 -13 31 -2z" />}
       </svg>
     </div>
   )
 }
 
-function EnergyLeaf({ x, y, rx, ry, rotate, color }: ReturnType<typeof energyPoint>) {
-  return <ellipse className="energy-leaf" cx={x} cy={y} rx={rx} ry={ry} fill={color} transform={`rotate(${rotate} ${x} ${y})`} />
+function Cloud({ x, y, scale }: { x: number; y: number; scale: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <ellipse cx="0" cy="16" rx="44" ry="18" />
+      <ellipse cx="34" cy="12" rx="38" ry="20" />
+      <ellipse cx="-30" cy="9" rx="28" ry="16" />
+    </g>
+  )
+}
+
+function Flower({ cx, cy }: { cx: number; cy: number }) {
+  return (
+    <g className="storybook-flower" transform={`translate(${cx} ${cy})`}>
+      <circle cx="0" cy="-4" r="3" />
+      <circle cx="4" cy="0" r="3" />
+      <circle cx="0" cy="4" r="3" />
+      <circle cx="-4" cy="0" r="3" />
+      <circle className="core" cx="0" cy="0" r="2" />
+    </g>
+  )
+}
+
+function Fruit({ cx, cy }: { cx: number; cy: number }) {
+  return (
+    <g className="storybook-fruit" transform={`translate(${cx} ${cy})`}>
+      <circle cx="0" cy="0" r="7" />
+      <path d="M0 -7 C2 -12 6 -14 10 -15" />
+    </g>
+  )
 }
 
 const rootPaths = [
-  "M320 480 C282 500 246 506 202 522",
-  "M320 480 C362 502 404 508 452 522",
-  "M318 482 C300 518 280 532 248 544",
-  "M323 482 C346 518 374 534 410 544",
+  "M310 488 C270 510 226 512 180 526",
+  "M332 488 C378 514 420 516 468 526",
+  "M300 493 C273 530 240 539 204 548",
+  "M342 493 C372 532 407 540 446 548",
 ]
 
-const energyColors = ["#ff2d55", "#ff9f0a", "#d5ff3f", "#30d158", "#00d4ff", "#64d2ff"]
+const crownBlobs = [
+  { d: "M0 -74 C48 -86 98 -52 105 -4 C114 53 55 83 3 75 C-51 67 -101 38 -100 -12 C-99 -58 -47 -80 0 -74Z", transform: "translate(248 264) scale(1.08) rotate(-10)" },
+  { d: "M-4 -72 C48 -78 92 -40 98 8 C104 58 44 85 -8 76 C-63 67 -94 29 -88 -16 C-82 -57 -50 -68 -4 -72Z", transform: "translate(318 216) scale(1.18) rotate(4)" },
+  { d: "M4 -70 C55 -70 92 -35 92 13 C92 62 38 80 -9 78 C-60 76 -101 42 -94 -11 C-88 -56 -45 -78 4 -70Z", transform: "translate(402 264) scale(1.04) rotate(12)" },
+  { d: "M0 -64 C42 -72 82 -42 88 0 C95 49 47 72 -1 70 C-46 68 -86 38 -86 -8 C-86 -48 -42 -68 0 -64Z", transform: "translate(286 318) scale(.98) rotate(8)" },
+  { d: "M2 -62 C48 -70 88 -36 86 8 C84 53 36 70 -8 68 C-54 65 -85 33 -80 -10 C-75 -49 -40 -66 2 -62Z", transform: "translate(372 322) scale(.98) rotate(-14)" },
+] as const
 
-function energyPoint(index: number, total: number) {
+function leafPoint(index: number, total: number) {
   const angle = index * 2.39996
   const radius = Math.sqrt(index / total) * 142
-  const x = 320 + Math.cos(angle) * radius * 1.1
-  const y = 238 + Math.sin(angle) * radius * 0.78
-
+  const x = 320 + Math.cos(angle) * radius * 1.12
+  const y = 252 + Math.sin(angle) * radius * 0.74
   return {
     x,
     y,
-    rx: 5 + (index % 5) * 0.8,
-    ry: 2 + (index % 4) * 0.45,
-    rotate: (index * 41) % 180,
-    color: energyColors[index % energyColors.length],
+    rx: 2.2 + (index % 4) * 0.28,
+    ry: 1.1 + (index % 3) * 0.2,
+    rotate: (index * 37) % 180,
   }
 }
 
@@ -140,12 +167,18 @@ function orbitPoint(index: number, total: number, radius: number, yScale: number
   const angle = (index / total) * Math.PI * 2 + offset
   return {
     x: 320 + Math.cos(angle) * radius,
-    y: 238 + Math.sin(angle) * radius * yScale,
+    y: 246 + Math.sin(angle) * radius * yScale,
   }
 }
 
-function arcLength(radius: number, percent: number) {
-  return (2 * Math.PI * radius * clamp(percent, 0, 100)) / 100
+function lightPoint(index: number, total: number) {
+  const angle = index * 2.18 + 0.4
+  const radius = 118 + (index % 5) * 18
+  return {
+    x: 320 + Math.cos(angle) * radius * 1.12,
+    y: 250 + Math.sin(angle) * radius * 0.76,
+    r: 1.8 + (index % 3) * 0.7,
+  }
 }
 
 function clamp(value: number, min: number, max: number) {
