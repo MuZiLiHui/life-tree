@@ -281,7 +281,7 @@ svg {
 .storybook-crown-shadow { fill: rgba(47, 84, 45, .18); filter: blur(1px); }
 .storybook-crown-base { fill: url(#storybook-leaf); opacity: .52; stroke: rgba(255,255,255,.18); stroke-width: 1.4; }
 .storybook-inner-branches path { fill: none; stroke: rgba(83, 58, 36, .24); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.storybook-aerial-roots path { fill: none; stroke: rgba(103, 75, 49, .42); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 2 5; }
+.storybook-aerial-roots path { fill: none; stroke: rgba(103, 75, 49, .28); stroke-width: 2.2; stroke-linecap: round; }
 .storybook-leaf-cluster path { fill: url(#storybook-leaf); stroke: rgba(255,255,255,.28); stroke-width: 1.2; }
 .storybook-leaf-cluster.tone-1 { opacity: .92; filter: hue-rotate(8deg) saturate(.98); }
 .storybook-leaf-cluster.tone-2 { opacity: .86; filter: hue-rotate(-12deg) saturate(1.04); }
