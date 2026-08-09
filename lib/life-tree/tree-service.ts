@@ -692,9 +692,12 @@ export async function submitDailyGrowth(input: DailyGrowthSubmissionInput) {
       const spiritLog = await tx.treeLog.create({
         data: {
           treeId: tree.id,
-          ...createLogData("SYSTEM", "树灵写下了一则日记", buildTreeDiaryEntry({ date, input, growthPoints: nextGrowth.growthPoints, heightDelta, action: existingGrowth ? "updated" : "created" }), {
+          ...createTreeDiaryLogData({
             dailyGrowthId: dailyGrowth.id,
-            kind: "tree_diary",
+            date,
+            input,
+            growthPoints: nextGrowth.growthPoints,
+            heightDelta,
             action: existingGrowth ? "updated" : "created",
           }),
         },
@@ -1037,18 +1040,67 @@ function buildTreeDiaryEntry({
   heightDelta: number
   action: "created" | "updated"
 }) {
-  const dimensions = [
+  const dimensions = getDiaryDimensions(input)
+  const strongest = dimensions.reduce((best, item) => item.score > best.score ? item : best)
+  const weakest = dimensions.reduce((low, item) => item.score < low.score ? item : low)
+  const actionText = action === "updated" ? "你重新整理了这一天的记录" : "你把这一天交给了我"
+  const metricsText = buildDiaryMetricsText(input)
+  const mood = getDiaryMood(growthPoints, weakest.score)
+
+  return `${date}，${actionText}。${strongest.sentence}，${mood.diaryLine}生命树获得了 +${growthPoints} 成长，树高变化 ${heightDelta.toFixed(4)} m。${metricsText}${weakest.score < 45 ? `明天可以轻轻照看一下${weakest.key}，不用用力，先让它不断线。` : "今天的节奏是完整的，我会把它收进年轮里。"}`
+}
+
+function createTreeDiaryLogData({
+  dailyGrowthId,
+  date,
+  input,
+  growthPoints,
+  heightDelta,
+  action,
+}: {
+  dailyGrowthId: string
+  date: string
+  input: DailyGrowthSubmissionInput
+  growthPoints: number
+  heightDelta: number
+  action: "created" | "updated"
+}) {
+  const mood = getDiaryMood(growthPoints, Math.min(input.sleepScore, input.sportScore, input.readingScore, input.wealthScore))
+
+  return createLogData("SYSTEM", "树灵写下了一则日记", buildTreeDiaryEntry({ date, input, growthPoints, heightDelta, action }), {
+    dailyGrowthId,
+    kind: "tree_diary",
+    action,
+    date,
+    growthPoints,
+    heightDelta,
+    mood: mood.label,
+    tone: mood.tone,
+    keywords: buildDiaryKeywords(input),
+  })
+}
+
+function getDiaryDimensions(input: DailyGrowthSubmissionInput) {
+  return [
     { key: "睡眠", score: input.sleepScore, sentence: "根系收到了一份安静的照料" },
     { key: "运动", score: input.sportScore, sentence: "枝条像伸过懒腰一样舒展开" },
     { key: "阅读", score: input.readingScore, sentence: "树冠里多了一点清亮的光" },
     { key: "财富", score: input.wealthScore, sentence: "果实把现实里的努力悄悄记住" },
   ]
-  const strongest = dimensions.reduce((best, item) => item.score > best.score ? item : best)
-  const weakest = dimensions.reduce((low, item) => item.score < low.score ? item : low)
-  const actionText = action === "updated" ? "你重新整理了这一天的记录" : "你把这一天交给了我"
-  const metricsText = buildDiaryMetricsText(input)
+}
 
-  return `${date}，${actionText}。${strongest.sentence}，这让生命树获得了 +${growthPoints} 成长，树高变化 ${heightDelta.toFixed(4)} m。${metricsText}${weakest.score < 45 ? `明天可以轻轻照看一下${weakest.key}，不用用力，先让它不断线。` : "今天的节奏是完整的，我会把它收进年轮里。"}`
+function getDiaryMood(growthPoints: number, lowestScore: number) {
+  if (growthPoints >= 80 && lowestScore >= 55) return { label: "丰盛", tone: "bright", diaryLine: "整棵树像被晨光洗过一样明亮。" }
+  if (growthPoints >= 65) return { label: "舒展", tone: "calm", diaryLine: "风从枝叶间慢慢经过。" }
+  if (growthPoints >= 45) return { label: "安稳", tone: "steady", diaryLine: "今天的生长不喧闹，但很踏实。" }
+  return { label: "轻养", tone: "soft", diaryLine: "我会先把这份微小的照料收好。" }
+}
+
+function buildDiaryKeywords(input: DailyGrowthSubmissionInput) {
+  return getDiaryDimensions(input)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .map((item) => item.key)
 }
 
 function buildDiaryMetricsText(input: DailyGrowthSubmissionInput) {
