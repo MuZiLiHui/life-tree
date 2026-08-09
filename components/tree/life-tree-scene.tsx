@@ -11,19 +11,26 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
   const fruitCount = Math.min(elements?.fruits ?? 0, 12)
   const rootOpacity = clamp((stats?.rootPower ?? 70) / 140, 0.26, 0.86)
   const lightCount = Math.round(clamp((stats?.wisdomPower ?? 76) / 8, 8, 18))
+  const wisdomGlow = clamp((stats?.wisdomPower ?? 76) / 130, 0.18, 0.86)
+  const palette = seasonPalette(renderData?.tree.season ?? "SUMMER")
 
   return (
     <div className={`visual-wrap storybook-stage ${isGrowing ? "growing" : ""}`}>
       <svg viewBox="0 0 640 560" role="img" aria-label="治愈手绘风生命树视觉">
         <defs>
           <linearGradient id="storybook-sky" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#bfe3ee" />
-            <stop offset="54%" stopColor="#f4edd3" />
-            <stop offset="100%" stopColor="#f8f4df" />
+            <stop offset="0%" stopColor={palette.skyTop} />
+            <stop offset="54%" stopColor={palette.skyMid} />
+            <stop offset="100%" stopColor={palette.skyLow} />
           </linearGradient>
           <radialGradient id="storybook-sun" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#fff7b2" stopOpacity="0.92" />
             <stop offset="100%" stopColor="#fff7b2" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="storybook-aura" cx="50%" cy="42%" r="58%">
+            <stop offset="0%" stopColor="#fff6b7" stopOpacity={wisdomGlow} />
+            <stop offset="62%" stopColor="#b8d9f0" stopOpacity={wisdomGlow * 0.32} />
+            <stop offset="100%" stopColor="#b8d9f0" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="storybook-trunk" x1="0" x2="1" y1="0" y2="1">
             <stop offset="0%" stopColor="#a66b3f" />
@@ -31,10 +38,17 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
             <stop offset="100%" stopColor="#543926" />
           </linearGradient>
           <radialGradient id="storybook-leaf" cx="42%" cy="30%" r="78%">
-            <stop offset="0%" stopColor="#d7eaa5" />
-            <stop offset="48%" stopColor="#8fc46f" />
-            <stop offset="100%" stopColor="#4f8d58" />
+            <stop offset="0%" stopColor={palette.leafLight} />
+            <stop offset="48%" stopColor={palette.leafMid} />
+            <stop offset="100%" stopColor={palette.leafDark} />
           </radialGradient>
+          <filter id="paper-grain" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" />
+            <feColorMatrix type="saturate" values="0" />
+            <feComponentTransfer>
+              <feFuncA type="table" tableValues="0 0.035" />
+            </feComponentTransfer>
+          </filter>
           <filter id="paint-soft" x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="1.2" />
           </filter>
@@ -48,13 +62,21 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
         </defs>
 
         <rect className="storybook-sky" x="0" y="0" width="640" height="560" rx="28" />
+        <rect className="storybook-paper-grain" x="0" y="0" width="640" height="560" rx="28" />
         <circle className="storybook-sun" cx="500" cy="108" r="84" />
+        <circle className="storybook-aura" cx="320" cy="252" r="210" />
         <g className="storybook-clouds">
           <Cloud x={116} y={102} scale={0.82} />
           <Cloud x={472} y={172} scale={0.62} />
         </g>
+        <path className="storybook-mountain far" d="M-20 337 C64 266 111 289 158 332 C213 263 286 252 344 337 C406 281 479 278 553 340 C604 321 642 319 680 342 L680 430 L-20 430 Z" />
+        <path className="storybook-mountain near" d="M-28 371 C70 316 145 326 230 372 C308 312 378 314 458 372 C538 328 602 330 674 374 L674 438 L-28 438 Z" />
         <path className="storybook-hill back" d="M-34 408 C88 352 188 374 288 409 C394 446 472 378 674 412 L674 560 L-34 560 Z" />
         <path className="storybook-hill front" d="M-44 456 C94 409 204 430 320 460 C444 492 515 438 684 454 L684 560 L-44 560 Z" />
+        <path className="storybook-path" d="M297 560 C300 525 306 509 320 495 C337 512 353 530 365 560 Z" />
+        <g className="storybook-meadow-lines">
+          {meadowStrokes.map((stroke) => <path d={stroke} key={stroke} />)}
+        </g>
         <ellipse className="storybook-shadow" cx="320" cy="502" rx="210" ry="28" />
 
         <g className="storybook-roots" style={{ opacity: rootOpacity }}>
@@ -72,7 +94,11 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
         </g>
 
         <g className="storybook-crown" transform={`translate(320 246) scale(${crownScale}) translate(-320 -246)`}>
+          <path className="storybook-crown-shadow" d="M172 281 C202 366 300 386 386 363 C468 341 508 279 484 219 C496 283 440 329 356 342 C273 354 207 334 172 281Z" />
           {crownBlobs.map((blob, index) => <path className={`storybook-leaf-blob tone-${index % 4}`} d={blob.d} transform={blob.transform} key={index} />)}
+          <g className="storybook-leaf-veins">
+            {leafVeins.map((d) => <path d={d} key={d} />)}
+          </g>
           {Array.from({ length: leafCount }).map((_, index) => {
             const point = leafPoint(index, leafCount)
             return <ellipse className="storybook-leaf-dot" cx={point.x} cy={point.y} rx={point.rx} ry={point.ry} transform={`rotate(${point.rotate} ${point.x} ${point.y})`} key={index} />
@@ -141,6 +167,22 @@ const rootPaths = [
   "M342 493 C372 532 407 540 446 548",
 ]
 
+const meadowStrokes = [
+  "M70 501 C103 491 128 493 151 505",
+  "M458 505 C501 492 538 495 574 510",
+  "M104 532 C145 521 180 523 214 536",
+  "M420 535 C456 522 500 525 545 538",
+  "M43 464 C75 455 105 457 132 469",
+  "M508 466 C540 457 573 460 607 472",
+]
+
+const leafVeins = [
+  "M246 240 C284 219 328 213 371 226",
+  "M224 290 C275 271 331 269 392 286",
+  "M286 180 C319 216 341 252 352 296",
+  "M412 237 C383 262 360 293 347 330",
+]
+
 const crownBlobs = [
   { d: "M0 -74 C48 -86 98 -52 105 -4 C114 53 55 83 3 75 C-51 67 -101 38 -100 -12 C-99 -58 -47 -80 0 -74Z", transform: "translate(248 264) scale(1.08) rotate(-10)" },
   { d: "M-4 -72 C48 -78 92 -40 98 8 C104 58 44 85 -8 76 C-63 67 -94 29 -88 -16 C-82 -57 -50 -68 -4 -72Z", transform: "translate(318 216) scale(1.18) rotate(4)" },
@@ -183,4 +225,50 @@ function lightPoint(index: number, total: number) {
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value))
+}
+
+function seasonPalette(season: TreeRenderData["tree"]["season"]) {
+  const palettes: Record<TreeRenderData["tree"]["season"], {
+    skyTop: string
+    skyMid: string
+    skyLow: string
+    leafLight: string
+    leafMid: string
+    leafDark: string
+  }> = {
+    SPRING: {
+      skyTop: "#c5e8eb",
+      skyMid: "#f3ead0",
+      skyLow: "#fff2dc",
+      leafLight: "#e7efaa",
+      leafMid: "#a6cd75",
+      leafDark: "#5f9658",
+    },
+    SUMMER: {
+      skyTop: "#bfe3ee",
+      skyMid: "#f4edd3",
+      skyLow: "#f8f4df",
+      leafLight: "#d7eaa5",
+      leafMid: "#8fc46f",
+      leafDark: "#4f8d58",
+    },
+    AUTUMN: {
+      skyTop: "#d6dfd8",
+      skyMid: "#f2ddba",
+      skyLow: "#f7ead2",
+      leafLight: "#efd58a",
+      leafMid: "#cf9950",
+      leafDark: "#7f7e4b",
+    },
+    WINTER: {
+      skyTop: "#cbdfe6",
+      skyMid: "#e8eadf",
+      skyLow: "#f6f2e7",
+      leafLight: "#dfe9d4",
+      leafMid: "#9eb8a0",
+      leafDark: "#5d7d70",
+    },
+  }
+
+  return palettes[season]
 }
