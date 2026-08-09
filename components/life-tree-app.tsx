@@ -277,7 +277,7 @@ export function LifeTreeApp() {
       <section className="tree-stage" aria-label="生命树">
         <TreeHUD renderData={renderData} loading={loading} statusText={selectedDateGrowth ? "这天已成长" : "这天未成长"} />
         <LifeTreeScene renderData={renderData} isGrowing={submitting || Boolean(lastGrowth)} />
-        <TreeSpiritPanel renderData={renderData} />
+        <TreeSpiritPanel renderData={renderData} todayGrowth={selectedDate === today ? selectedDateGrowth : null} growthSummary={growthSummary} weeklyGoal={weeklyGoal} />
         <StatsGrid renderData={renderData} />
       </section>
 
