@@ -106,14 +106,17 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
         </g>
 
         <g className="storybook-crown" transform={`translate(320 246) scale(${crownScale}) translate(-320 -246)`}>
-          <path className="storybook-crown-shadow" d="M172 281 C202 366 300 386 386 363 C468 341 508 279 484 219 C496 283 440 329 356 342 C273 354 207 334 172 281Z" />
-          {crownBlobs.map((blob, index) => <path className={`storybook-leaf-blob tone-${index % 4}`} d={blob.d} transform={blob.transform} key={index} />)}
+          <path className="storybook-crown-shadow" d="M158 286 C192 370 292 391 386 367 C474 345 512 280 494 218 C507 287 448 342 356 356 C265 370 194 341 158 286Z" />
+          <g className="storybook-inner-branches">
+            {innerBranchPaths.map((d) => <path d={d} key={d} />)}
+          </g>
+          {crownClusters.map((cluster, index) => <CrownCluster cluster={cluster} key={index} />)}
           <g className="storybook-leaf-veins">
             {leafVeins.map((d) => <path d={d} key={d} />)}
           </g>
           {Array.from({ length: leafCount }).map((_, index) => {
             const point = leafPoint(index, leafCount)
-            return <ellipse className="storybook-leaf-dot" cx={point.x} cy={point.y} rx={point.rx} ry={point.ry} transform={`rotate(${point.rotate} ${point.x} ${point.y})`} key={index} />
+            return <LeafFleck point={point} key={index} />
           })}
         </g>
 
@@ -166,6 +169,26 @@ function GroundFlower({ x, y, color }: { x: number; y: number; color: string }) 
   )
 }
 
+function CrownCluster({ cluster }: { cluster: CrownClusterData }) {
+  const shape = crownClusterShapes[cluster.shape]
+
+  return (
+    <g className={`storybook-leaf-cluster tone-${cluster.tone}`} transform={`translate(${cluster.x} ${cluster.y}) rotate(${cluster.rotate}) scale(${cluster.scale})`}>
+      <path d={shape} />
+    </g>
+  )
+}
+
+function LeafFleck({ point }: { point: ReturnType<typeof leafPoint> }) {
+  return (
+    <path
+      className={`storybook-leaf-fleck tone-${point.tone}`}
+      d="M0 -4 C4 -3 7 0 7 3 C3 5 -2 4 -6 1 C-4 -2 -2 -3 0 -4Z"
+      transform={`translate(${point.x} ${point.y}) rotate(${point.rotate}) scale(${point.scale})`}
+    />
+  )
+}
+
 function Cloud({ x, y, scale }: { x: number; y: number; scale: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
@@ -214,10 +237,18 @@ const meadowStrokes = [
 ]
 
 const leafVeins = [
-  "M246 240 C284 219 328 213 371 226",
-  "M224 290 C275 271 331 269 392 286",
-  "M286 180 C319 216 341 252 352 296",
-  "M412 237 C383 262 360 293 347 330",
+  "M230 238 C277 214 336 211 386 231",
+  "M204 291 C264 265 339 264 420 289",
+  "M282 172 C315 214 341 261 354 317",
+  "M436 234 C397 260 368 296 347 342",
+  "M186 274 C220 286 250 307 276 337",
+]
+
+const innerBranchPaths = [
+  "M322 329 C282 297 246 267 205 222",
+  "M334 320 C379 294 421 258 464 207",
+  "M320 296 C314 254 301 219 279 178",
+  "M338 358 C382 346 421 325 461 293",
 ]
 
 const airMotes = [
@@ -246,25 +277,48 @@ const seasonDrift = [
   { x: 431, y: 399, rx: 4, ry: 1.8, rotate: -18 },
 ]
 
-const crownBlobs = [
-  { d: "M0 -74 C48 -86 98 -52 105 -4 C114 53 55 83 3 75 C-51 67 -101 38 -100 -12 C-99 -58 -47 -80 0 -74Z", transform: "translate(248 264) scale(1.08) rotate(-10)" },
-  { d: "M-4 -72 C48 -78 92 -40 98 8 C104 58 44 85 -8 76 C-63 67 -94 29 -88 -16 C-82 -57 -50 -68 -4 -72Z", transform: "translate(318 216) scale(1.18) rotate(4)" },
-  { d: "M4 -70 C55 -70 92 -35 92 13 C92 62 38 80 -9 78 C-60 76 -101 42 -94 -11 C-88 -56 -45 -78 4 -70Z", transform: "translate(402 264) scale(1.04) rotate(12)" },
-  { d: "M0 -64 C42 -72 82 -42 88 0 C95 49 47 72 -1 70 C-46 68 -86 38 -86 -8 C-86 -48 -42 -68 0 -64Z", transform: "translate(286 318) scale(.98) rotate(8)" },
-  { d: "M2 -62 C48 -70 88 -36 86 8 C84 53 36 70 -8 68 C-54 65 -85 33 -80 -10 C-75 -49 -40 -66 2 -62Z", transform: "translate(372 322) scale(.98) rotate(-14)" },
+type CrownClusterData = {
+  x: number
+  y: number
+  scale: number
+  rotate: number
+  shape: 0 | 1 | 2
+  tone: 0 | 1 | 2 | 3
+}
+
+const crownClusterShapes = [
+  "M-54 -5 C-62 -28 -43 -48 -19 -47 C-9 -69 24 -70 34 -47 C58 -48 75 -25 63 -4 C82 17 59 48 31 39 C16 62 -22 57 -29 33 C-55 42 -77 18 -54 -5Z",
+  "M-46 -9 C-55 -31 -31 -54 -8 -42 C2 -65 35 -55 35 -32 C62 -35 72 -5 53 10 C64 35 31 52 13 34 C-2 57 -38 43 -34 19 C-58 17 -66 -9 -46 -9Z",
+  "M-57 2 C-75 -20 -56 -46 -29 -41 C-23 -64 10 -66 21 -43 C47 -58 72 -30 58 -5 C78 12 61 44 33 36 C22 61 -15 60 -25 35 C-52 46 -78 22 -57 2Z",
 ] as const
+
+const crownClusters: CrownClusterData[] = [
+  { x: 212, y: 263, scale: 1.04, rotate: -16, shape: 0, tone: 2 },
+  { x: 247, y: 218, scale: 0.92, rotate: 10, shape: 1, tone: 0 },
+  { x: 291, y: 184, scale: 1.04, rotate: -7, shape: 2, tone: 1 },
+  { x: 348, y: 184, scale: 1.08, rotate: 8, shape: 0, tone: 0 },
+  { x: 397, y: 217, scale: 0.98, rotate: -11, shape: 1, tone: 1 },
+  { x: 435, y: 263, scale: 1.02, rotate: 15, shape: 2, tone: 2 },
+  { x: 254, y: 300, scale: 1.02, rotate: 8, shape: 2, tone: 3 },
+  { x: 318, y: 282, scale: 1.2, rotate: -3, shape: 0, tone: 0 },
+  { x: 383, y: 302, scale: 1.04, rotate: -10, shape: 1, tone: 3 },
+  { x: 305, y: 340, scale: 0.88, rotate: 13, shape: 1, tone: 2 },
+  { x: 361, y: 342, scale: 0.86, rotate: -16, shape: 2, tone: 1 },
+  { x: 178, y: 300, scale: 0.72, rotate: 17, shape: 1, tone: 1 },
+  { x: 468, y: 302, scale: 0.74, rotate: -18, shape: 0, tone: 0 },
+]
 
 function leafPoint(index: number, total: number) {
   const angle = index * 2.39996
-  const radius = Math.sqrt(index / total) * 142
-  const x = 320 + Math.cos(angle) * radius * 1.12
-  const y = 252 + Math.sin(angle) * radius * 0.74
+  const radius = Math.sqrt(index / total) * 154
+  const x = 320 + Math.cos(angle) * radius * 1.08
+  const y = 260 + Math.sin(angle) * radius * 0.7
   return {
     x,
     y,
-    rx: 2.2 + (index % 4) * 0.28,
-    ry: 1.1 + (index % 3) * 0.2,
     rotate: (index * 37) % 180,
+    scale: 0.48 + (index % 5) * 0.08,
+    tone: index % 4,
   }
 }
 

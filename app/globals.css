@@ -278,12 +278,16 @@ svg {
 .storybook-branch.thin { stroke-width: 7; opacity: .68; }
 .storybook-crown { transform-origin: 320px 246px; filter: drop-shadow(0 18px 18px rgba(58, 93, 45, .18)); }
 .storybook-crown-shadow { fill: rgba(47, 84, 45, .18); filter: blur(1px); }
-.storybook-leaf-blob { fill: url(#storybook-leaf); stroke: rgba(255,255,255,.24); stroke-width: 1; }
-.storybook-leaf-blob.tone-1 { opacity: .9; filter: hue-rotate(8deg) saturate(.96); }
-.storybook-leaf-blob.tone-2 { opacity: .84; filter: hue-rotate(-12deg) saturate(1.04); }
-.storybook-leaf-blob.tone-3 { opacity: .78; filter: brightness(1.04); }
-.storybook-leaf-veins path { fill: none; stroke: rgba(255, 248, 209, .24); stroke-width: 4; stroke-linecap: round; }
-.storybook-leaf-dot { fill: #dcefb0; opacity: .62; }
+.storybook-inner-branches path { fill: none; stroke: rgba(83, 58, 36, .24); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.storybook-leaf-cluster path { fill: url(#storybook-leaf); stroke: rgba(255,255,255,.28); stroke-width: 1.2; }
+.storybook-leaf-cluster.tone-1 { opacity: .92; filter: hue-rotate(8deg) saturate(.98); }
+.storybook-leaf-cluster.tone-2 { opacity: .86; filter: hue-rotate(-12deg) saturate(1.04); }
+.storybook-leaf-cluster.tone-3 { opacity: .78; filter: brightness(.94) saturate(1.03); }
+.storybook-leaf-veins path { fill: none; stroke: rgba(255, 248, 209, .18); stroke-width: 3.4; stroke-linecap: round; }
+.storybook-leaf-fleck { fill: #dcefb0; opacity: .58; }
+.storybook-leaf-fleck.tone-1 { fill: #edf3bb; opacity: .5; }
+.storybook-leaf-fleck.tone-2 { fill: #a8cd78; opacity: .42; }
+.storybook-leaf-fleck.tone-3 { fill: #f1dea0; opacity: .34; }
 .storybook-assets { filter: drop-shadow(0 3px 4px rgba(89, 61, 36, .16)); }
 .storybook-flower { fill: #e9959f; stroke: #fff7ec; stroke-width: .8; }
 .storybook-flower .core { fill: #f4ce70; stroke: none; }
