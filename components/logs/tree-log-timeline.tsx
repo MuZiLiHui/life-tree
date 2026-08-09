@@ -9,8 +9,8 @@ export function TreeLogTimeline({ logs }: { logs: TreeLog[] }) {
           <div className="empty-log">暂无日志</div>
         ) : (
           logs.map((log) => (
-            <article className="log-item" key={log.id}>
-              <div className="log-title">{log.title}</div>
+            <article className={isTreeDiary(log) ? "log-item tree-diary" : "log-item"} key={log.id}>
+              <div className="log-title">{log.title}{isTreeDiary(log) ? <span>树灵日记</span> : null}</div>
               <div className="log-desc">{log.description}</div>
               <time>{new Date(log.createdAt).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</time>
             </article>
@@ -19,4 +19,8 @@ export function TreeLogTimeline({ logs }: { logs: TreeLog[] }) {
       </div>
     </section>
   )
+}
+
+function isTreeDiary(log: TreeLog) {
+  return log.metadata?.kind === "tree_diary"
 }

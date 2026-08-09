@@ -874,8 +874,23 @@ svg {
 .log-item { border-top: 1px solid var(--line); padding: 10px 0; }
 .log-item:first-child { border-top: 0; padding-top: 0; }
 .log-title { margin-bottom: 3px; font-size: 14px; font-weight: 680; }
+.log-title span {
+  display: inline-block;
+  margin-left: 6px;
+  border: 1px solid rgba(47, 125, 82, .22);
+  border-radius: 999px;
+  background: #eef7ee;
+  color: var(--green);
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 650;
+}
 .log-desc { color: var(--muted); font-size: 13px; line-height: 1.42; }
 .log-item time, .empty-log { color: #8b9a91; font-size: 12px; }
+.log-item.tree-diary .log-desc {
+  color: #4e6258;
+  line-height: 1.55;
+}
 
 @media (max-width: 880px) {
   .app-shell { width: min(100vw - 24px, 1180px); grid-template-columns: 1fr; padding: 12px 0; }

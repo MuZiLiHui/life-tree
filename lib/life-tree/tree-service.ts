@@ -681,6 +681,16 @@ export async function submitDailyGrowth(input: DailyGrowthSubmissionInput) {
           }),
         },
       })
+      const spiritLog = await tx.treeLog.create({
+        data: {
+          treeId: tree.id,
+          ...createLogData("SYSTEM", "树灵写下了一则日记", buildTreeDiaryEntry({ date, input, growthPoints: nextGrowth.growthPoints, heightDelta, action: existingGrowth ? "updated" : "created" }), {
+            dailyGrowthId: dailyGrowth.id,
+            kind: "tree_diary",
+            action: existingGrowth ? "updated" : "created",
+          }),
+        },
+      })
 
       const assets = await tx.treeAsset.findMany({ where: { treeId: tree.id } })
       const render = buildTreeRenderData({
@@ -701,7 +711,7 @@ export async function submitDailyGrowth(input: DailyGrowthSubmissionInput) {
           newState: render.tree.state,
           unlockedAssets: appliedUnlocks,
         },
-        log: mapTreeLog(log),
+        log: mapTreeLog(spiritLog),
         render,
       }
     })
@@ -1004,6 +1014,51 @@ function buildWeeklyGoalStatus(completedCount: number, overallProgress: number) 
   if (overallProgress >= 75) return "本周目标接近完成，再补一点就能形成漂亮的闭环。"
   if (overallProgress >= 40) return "本周目标正在推进，优先补最短的那一项。"
   return "本周目标刚开始，先完成一项最容易的小目标。"
+}
+
+function buildTreeDiaryEntry({
+  date,
+  input,
+  growthPoints,
+  heightDelta,
+  action,
+}: {
+  date: string
+  input: DailyGrowthSubmissionInput
+  growthPoints: number
+  heightDelta: number
+  action: "created" | "updated"
+}) {
+  const dimensions = [
+    { key: "睡眠", score: input.sleepScore, sentence: "根系收到了一份安静的照料" },
+    { key: "运动", score: input.sportScore, sentence: "枝条像伸过懒腰一样舒展开" },
+    { key: "阅读", score: input.readingScore, sentence: "树冠里多了一点清亮的光" },
+    { key: "财富", score: input.wealthScore, sentence: "果实把现实里的努力悄悄记住" },
+  ]
+  const strongest = dimensions.reduce((best, item) => item.score > best.score ? item : best)
+  const weakest = dimensions.reduce((low, item) => item.score < low.score ? item : low)
+  const actionText = action === "updated" ? "你重新整理了这一天的记录" : "你把这一天交给了我"
+  const metricsText = buildDiaryMetricsText(input)
+
+  return `${date}，${actionText}。${strongest.sentence}，这让生命树获得了 +${growthPoints} 成长，树高变化 ${heightDelta.toFixed(4)} m。${metricsText}${weakest.score < 45 ? `明天可以轻轻照看一下${weakest.key}，不用用力，先让它不断线。` : "今天的节奏是完整的，我会把它收进年轮里。"}`
+}
+
+function buildDiaryMetricsText(input: DailyGrowthSubmissionInput) {
+  const parts = []
+  if (input.sleepHours !== undefined) parts.push(`睡眠 ${input.sleepHours} 小时`)
+  if (input.sportMinutes !== undefined) parts.push(`运动 ${input.sportMinutes} 分钟`)
+  if (input.readingMinutes !== undefined) parts.push(`阅读 ${input.readingMinutes} 分钟`)
+  if (input.wealthAction !== undefined) parts.push(`财富行动 ${wealthActionLabels[input.wealthAction]}`)
+
+  return parts.length > 0 ? `我记得：${parts.join("，")}。` : ""
+}
+
+const wealthActionLabels: Record<NonNullable<DailyGrowthSubmissionInput["wealthAction"]>, string> = {
+  NONE: "未记录",
+  TRACKED: "记账/复盘",
+  SAVED: "储蓄/少花",
+  INVESTED: "投资/配置",
+  EARNED: "收入/成交",
 }
 
 function createLogData(
