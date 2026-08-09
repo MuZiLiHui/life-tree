@@ -77,6 +77,30 @@ export type DailyGrowth = {
   createdAt: string
 }
 
+export type GrowthDimensionKey = "sleep" | "sport" | "reading" | "wealth"
+
+export type GrowthSummary = {
+  daysRecorded: number
+  currentStreak: number
+  coverageRate: number
+  avgSleepScore: number
+  avgSportScore: number
+  avgReadingScore: number
+  avgWealthScore: number
+  totalGrowthPoints: number
+  bestDay?: {
+    date: string
+    growthPoints: number
+  }
+  weakestDimension: {
+    key: GrowthDimensionKey
+    label: string
+    score: number
+  }
+  statusText: string
+  recommendation: string
+}
+
 export type TreeLog = {
   id: string
   treeId: string

@@ -7,7 +7,7 @@ import { calculateAge, getZodiac } from "./profile"
 import { buildTreeRenderData } from "./render"
 import { getCurrentSeason } from "./season"
 import { evaluateTreeState } from "./state-machine"
-import type { DailyGrowthSubmissionInput, LifeEventType, TreeLog, UserProfile } from "./types"
+import type { DailyGrowthSubmissionInput, GrowthDimensionKey, GrowthSummary, LifeEventType, TreeLog, UserProfile } from "./types"
 import { dateOnlyToDate, mapDailyGrowth, mapLifeEvent, mapTree, mapTreeAsset, mapTreeDNA, mapTreeLog, mapTreeStats, mapUser } from "./prisma-mappers"
 
 const demoUserId = "00000000-0000-0000-0000-000000000001"
@@ -805,7 +805,7 @@ async function applyLifeEventEffectDelta(
   }
 }
 
-function buildGrowthSummary(items: ReturnType<typeof mapDailyGrowth>[]) {
+function buildGrowthSummary(items: ReturnType<typeof mapDailyGrowth>[]): GrowthSummary {
   const count = items.length || 1
   const sum = items.reduce((acc, item) => ({
     sleepScore: acc.sleepScore + item.sleepScore,
@@ -815,14 +815,79 @@ function buildGrowthSummary(items: ReturnType<typeof mapDailyGrowth>[]) {
     growthPoints: acc.growthPoints + item.growthPoints,
   }), { sleepScore: 0, sportScore: 0, readingScore: 0, wealthScore: 0, growthPoints: 0 })
 
+  const averages = {
+    sleep: round(sum.sleepScore / count),
+    sport: round(sum.sportScore / count),
+    reading: round(sum.readingScore / count),
+    wealth: round(sum.wealthScore / count),
+  }
+  const weakestDimension = getWeakestDimension(averages)
+  const bestDay = items.reduce<ReturnType<typeof mapDailyGrowth> | null>((best, item) => {
+    if (!best || item.growthPoints > best.growthPoints) return item
+    return best
+  }, null)
+  const coverageRate = Math.round((items.length / 7) * 100)
+
   return {
     daysRecorded: items.length,
-    avgSleepScore: round(sum.sleepScore / count),
-    avgSportScore: round(sum.sportScore / count),
-    avgReadingScore: round(sum.readingScore / count),
-    avgWealthScore: round(sum.wealthScore / count),
+    currentStreak: calculateCurrentStreak(items),
+    coverageRate,
+    avgSleepScore: averages.sleep,
+    avgSportScore: averages.sport,
+    avgReadingScore: averages.reading,
+    avgWealthScore: averages.wealth,
     totalGrowthPoints: round(sum.growthPoints),
+    bestDay: bestDay ? { date: bestDay.date, growthPoints: bestDay.growthPoints } : undefined,
+    weakestDimension,
+    statusText: buildWeeklyStatusText(items.length, coverageRate, sum.growthPoints),
+    recommendation: buildGrowthRecommendation(weakestDimension.key, weakestDimension.score),
   }
+}
+
+function getWeakestDimension(averages: Record<GrowthDimensionKey, number>) {
+  const labels: Record<GrowthDimensionKey, string> = {
+    sleep: "睡眠",
+    sport: "运动",
+    reading: "阅读",
+    wealth: "财富",
+  }
+
+  const [key, score] = (Object.entries(averages) as [GrowthDimensionKey, number][]).sort((a, b) => a[1] - b[1])[0]
+
+  return { key, label: labels[key], score }
+}
+
+function calculateCurrentStreak(items: ReturnType<typeof mapDailyGrowth>[]) {
+  const dates = new Set(items.map((item) => item.date))
+  const cursor = new Date()
+  let streak = 0
+
+  while (dates.has(cursor.toISOString().slice(0, 10))) {
+    streak += 1
+    cursor.setUTCDate(cursor.getUTCDate() - 1)
+  }
+
+  return streak
+}
+
+function buildWeeklyStatusText(daysRecorded: number, coverageRate: number, totalGrowthPoints: number) {
+  if (daysRecorded === 0) return "本周还没有记录，生命树正在等第一份生活能量。"
+  if (coverageRate >= 85 && totalGrowthPoints >= 420) return "本周成长很稳定，树冠正在明显变密。"
+  if (coverageRate >= 57) return "本周节奏已经建立起来了，继续保持记录会让趋势更清晰。"
+  return "本周记录还偏少，先把连续记录的节奏养起来。"
+}
+
+function buildGrowthRecommendation(key: GrowthDimensionKey, score: number) {
+  if (score >= 80) return "四项状态都不错，明天可以做一次轻量复盘，保持节奏。"
+
+  const recommendations: Record<GrowthDimensionKey, string> = {
+    sleep: "明天优先把睡眠拉回 7 小时以上，根系会更稳。",
+    sport: "明天安排 20 分钟快走或拉伸，让枝干重新舒展。",
+    reading: "明天读 15 分钟就够，先让智慧值不断线。",
+    wealth: "明天做一次记账或支出复盘，让果实成长有真实来源。",
+  }
+
+  return recommendations[key]
 }
 
 function createLogData(

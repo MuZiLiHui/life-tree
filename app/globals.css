@@ -526,6 +526,45 @@ svg {
   font-size: 12px;
 }
 
+.weekly-insight {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fbf7;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.weekly-insight p {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.weekly-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.weekly-metrics span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.weekly-metrics b {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+}
+
 .growth-bars {
   display: grid;
   gap: 8px;
@@ -556,6 +595,33 @@ svg {
   height: 100%;
   border-radius: inherit;
   background: var(--green);
+}
+
+.weekly-focus {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 8px;
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+.weekly-focus span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.weekly-focus b {
+  color: var(--green);
+  font-size: 13px;
+}
+
+.weekly-focus small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .spark-days {

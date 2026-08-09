@@ -12,7 +12,7 @@ import { LifeTreeScene } from "@/components/tree/life-tree-scene"
 import { TreeHUD } from "@/components/tree/tree-hud"
 import { TreeSpiritPanel } from "@/components/tree/tree-spirit-panel"
 import type { TreeRenderData } from "@/lib/life-tree/render"
-import type { DailyGrowth, LifeEvent, LifeEventType, TreeLog, UserProfile } from "@/lib/life-tree/types"
+import type { DailyGrowth, GrowthSummary, LifeEvent, LifeEventType, TreeLog, UserProfile } from "@/lib/life-tree/types"
 
 type RenderResponse = ({ needsOnboarding: false } & TreeRenderData) | { needsOnboarding: true; step: "profile" | "tree" }
 
@@ -27,15 +27,6 @@ type GrowthResponse = {
     unlockedAssets: { title: string }[]
   }
   render: TreeRenderData
-}
-
-type GrowthSummary = {
-  daysRecorded: number
-  avgSleepScore: number
-  avgSportScore: number
-  avgReadingScore: number
-  avgWealthScore: number
-  totalGrowthPoints: number
 }
 
 type SideTab = "growth" | "events" | "settings" | "logs"
