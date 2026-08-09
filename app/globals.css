@@ -243,92 +243,80 @@ svg {
   z-index: 1;
 }
 
-.banyan-stage {
-  background: #efe9d7;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), inset 0 -28px 52px rgba(68, 89, 57, .18);
+.pine-stage {
+  isolation: isolate;
+  background: #b9d3ca;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.48), inset 0 -28px 52px rgba(36, 68, 57, .2);
 }
 
-.banyan-photo {
+.pine-scene {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: cover;
-  object-position: center 52%;
-  filter: saturate(.88) contrast(.9) brightness(1.08);
-  transform: scale(1.03);
+  overflow: hidden;
 }
 
-.banyan-photo-wash {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255, 246, 220, .28), rgba(255, 253, 244, .1) 46%, rgba(37, 54, 36, .28));
-  pointer-events: none;
-}
+.pine-sun { fill: rgba(255, 242, 188, .7); filter: blur(2px); }
+.pine-ridge { fill: #66877b; }
+.pine-ridge-back { opacity: .25; }
+.pine-ridge-front { opacity: .31; }
+.pine-distant-forest { fill: #355f52; }
+.pine-mist { fill: none; stroke: rgba(248, 246, 222, .44); stroke-width: 25; stroke-linecap: round; filter: blur(9px); }
+.pine-mist-two { opacity: .62; stroke-width: 20; }
+.pine-ground { fill: url(#pine-ground); }
+.pine-ground-shadow { fill: rgba(23, 52, 44, .34); filter: blur(8px); }
+.pine-aura { mix-blend-mode: screen; pointer-events: none; }
 
-.banyan-paint-layer {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 34% 26%, rgba(255, 243, 192, .18), transparent 34%),
-    radial-gradient(circle at 68% 28%, rgba(185, 218, 177, .18), transparent 32%),
-    linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,0) 38%, rgba(255,255,255,.08));
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-}
+.pine-trunk { transform-box: fill-box; transform-origin: center bottom; }
+.pine-bark-light { fill: none; stroke: rgba(201, 181, 137, .28); stroke-width: 3; stroke-linecap: round; }
+.pine-bark-mark { fill: none; stroke: rgba(42, 34, 29, .34); stroke-width: 2; stroke-linecap: round; }
+.pine-tier-back { fill: url(#pine-needles); }
+.pine-tier-front { fill: url(#pine-needles-light); opacity: .88; }
+.pine-tier-1 .pine-tier-front { opacity: .76; }
+.pine-tier-2 .pine-tier-back { fill: #1d4b40; }
+.pine-branch-line { fill: none; stroke: #4d4537; stroke-width: 3; stroke-linecap: round; opacity: .68; }
+.pine-needle-detail { fill: none; stroke: rgba(159, 187, 132, .4); stroke-width: 2.2; stroke-linecap: round; }
+.pine-crown-tip { fill: url(#pine-needles-light); }
+.pine-branches { transform-box: fill-box; transform-origin: 50% 100%; animation: pine-breathe 7s ease-in-out infinite; }
 
-.season-spring .banyan-photo-wash { background: linear-gradient(180deg, rgba(255, 238, 226, .26), rgba(244, 255, 232, .08) 48%, rgba(48, 78, 46, .2)); }
-.season-autumn .banyan-photo-wash { background: linear-gradient(180deg, rgba(255, 226, 184, .28), rgba(255, 248, 228, .1) 48%, rgba(93, 66, 37, .26)); }
-.season-winter .banyan-photo-wash { background: linear-gradient(180deg, rgba(228, 241, 244, .28), rgba(255, 253, 244, .1) 48%, rgba(47, 68, 65, .22)); }
+.pine-light-points { fill: rgba(255, 244, 177, .94); filter: url(#pine-soft-glow); animation: light-drift 5s ease-in-out infinite; }
+.pine-root-light path { fill: none; stroke: rgba(255, 230, 154, .48); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(255, 230, 154, .42)); }
+.pine-bud { fill: #eda9a5; stroke: #fff4dc; stroke-width: 1; filter: drop-shadow(0 2px 3px rgba(47, 61, 43, .25)); }
+.pine-bud-core { fill: #f4d478; stroke: none; }
+.pine-cone { fill: #c08b45; stroke: #654a2e; stroke-width: 1.1; filter: drop-shadow(0 2px 3px rgba(35, 45, 34, .28)); }
+.pine-cone-scales { fill: none; stroke: #f0c776; stroke-width: 1; stroke-linecap: round; }
+.pine-cone-stem { fill: none; stroke: #60452d; stroke-width: 1.5; stroke-linecap: round; }
+.pine-birds { fill: none; stroke: rgba(45, 67, 63, .65); stroke-width: 2; stroke-linecap: round; }
+.pine-snow { display: none; fill: none; stroke: rgba(247, 251, 247, .72); stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 2px 3px rgba(79, 108, 106, .22)); }
 
-.banyan-wisdom-glow {
-  position: absolute;
-  width: 66%;
-  aspect-ratio: 1;
-  border-radius: 999px;
-  top: 8%;
-  left: 17%;
-  background: radial-gradient(circle, rgba(255, 246, 184, .56), rgba(138, 197, 218, .2) 46%, rgba(138, 197, 218, 0) 70%);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
+.season-spring .pine-tier-front { filter: saturate(1.12) brightness(1.12); }
+.season-spring .pine-sun { fill: rgba(255, 224, 193, .72); }
+.season-autumn .pine-scene { filter: sepia(.14) saturate(.92); }
+.season-autumn .pine-sun { fill: rgba(255, 205, 125, .8); }
+.season-winter .pine-scene { filter: saturate(.62) brightness(1.08); }
+.season-winter .pine-snow { display: block; }
+.season-winter .pine-ground { fill: #b7c8c4; }
+.growing .pine-tree { animation: grow-pop .72s ease-out; }
 
-.banyan-overlay {
-  position: relative;
-  z-index: 2;
-  width: min(100%, 650px);
-  height: auto;
-}
-
-.banyan-canopy-glaze { fill: rgba(218, 232, 160, .13); filter: url(#banyan-soft-glow); mix-blend-mode: screen; }
-.banyan-light-points { fill: rgba(255, 246, 183, .88); filter: url(#banyan-soft-glow); animation: light-drift 5s ease-in-out infinite; }
-.banyan-root-glow path { fill: none; stroke: rgba(255, 232, 158, .5); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(255, 232, 158, .45)); }
-.banyan-flower { fill: #e9959f; stroke: #fff7ec; stroke-width: .8; filter: drop-shadow(0 2px 3px rgba(61, 48, 34, .18)); }
-.banyan-flower .core { fill: #f4ce70; stroke: none; }
-.banyan-fruit circle { fill: #d8a642; stroke: #8a6327; stroke-width: 1.2; filter: drop-shadow(0 2px 3px rgba(61, 48, 34, .2)); }
-.banyan-fruit path { fill: none; stroke: #6c4b2e; stroke-width: 1.3; stroke-linecap: round; }
-.growing .banyan-wisdom-glow { animation: grow-pop .72s ease-out; }
-
-.banyan-vignette {
+.pine-vignette {
   position: absolute;
   inset: 0;
   z-index: 2;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 0 88px rgba(31, 42, 27, .26);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), inset 0 0 76px rgba(26, 52, 43, .18), inset 0 -40px 70px rgba(24, 48, 39, .18);
   pointer-events: none;
-}
-
-.image-credit {
-  position: absolute;
-  right: 10px;
-  bottom: 8px;
-  z-index: 3;
-  color: rgba(255, 253, 244, .72);
-  font-size: 10px;
-  text-shadow: 0 1px 3px rgba(0,0,0,.45);
 }
 
 @keyframes grow-pop { 0% { transform: scale(.98); } 55% { transform: scale(1.025); } 100% { transform: scale(1); } }
 @keyframes light-drift { 0%,100% { transform: translateY(0); opacity: .72; } 50% { transform: translateY(-5px); opacity: 1; } }
+@keyframes pine-breathe { 0%,100% { transform: skewX(0deg); } 50% { transform: skewX(.45deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pine-branches,
+  .pine-light-points { animation: none; }
+}
 
 .stats-grid {
   display: grid;
