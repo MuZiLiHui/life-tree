@@ -65,6 +65,7 @@ POST /api/v1/tree/init
 PATCH /api/v1/tree
 GET  /api/v1/tree/render
 GET  /api/v1/health
+GET  /api/v1/export
 GET  /api/v1/daily-growth
 POST /api/v1/daily-growth
 GET  /api/v1/life-events

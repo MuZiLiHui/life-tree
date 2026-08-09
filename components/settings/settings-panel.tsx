@@ -74,6 +74,13 @@ export function SettingsPanel({
           <button className="secondary-button" disabled={busy || !profile.name || !profile.birthday || !profile.origin || !profile.career} type="button" onClick={() => onSaveProfile(profile)}>保存主人信息</button>
         </div>
       )}
+      <div className="data-export">
+        <div>
+          <b>数据备份</b>
+          <p>下载包含成长、事件、目标和日志的 JSON 文件。</p>
+        </div>
+        <a className="export-link" href="/api/v1/export" download>下载备份</a>
+      </div>
     </section>
   )
 }

@@ -273,6 +273,32 @@ button, input { font: inherit; }
   gap: 8px;
 }
 
+.data-export {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+.data-export b { display: block; font-size: 13px; }
+.data-export p { margin: 3px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.export-link {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f7faf4;
+  color: var(--ink);
+  padding: 8px 10px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.export-link:hover { border-color: var(--green); color: var(--green); }
+
 .topbar {
   display: flex;
   align-items: flex-start;

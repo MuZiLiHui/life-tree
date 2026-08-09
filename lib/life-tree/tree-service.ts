@@ -64,6 +64,36 @@ export async function getOnboardingState() {
   }
 }
 
+export async function exportLifeTreeData() {
+  const user = await prisma.user.findUnique({
+    where: { id: demoUserId },
+    include: {
+      tree: {
+        include: {
+          dna: true,
+          stats: true,
+          dailyGrowth: { orderBy: { date: "asc" } },
+          weeklyGoals: { orderBy: { weekStart: "asc" } },
+          lifeEvents: { orderBy: { date: "asc" } },
+          assets: { orderBy: { createdAt: "asc" } },
+          logs: { orderBy: { createdAt: "asc" } },
+        },
+      },
+    },
+  })
+
+  if (!user) return null
+
+  const { tree, ...profile } = user
+  return {
+    format: "life-tree-backup",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    profile,
+    tree,
+  }
+}
+
 export async function initTree(treeName?: string) {
   const user = await ensureDemoProfile()
   const existingTree = await prisma.tree.findUnique({
