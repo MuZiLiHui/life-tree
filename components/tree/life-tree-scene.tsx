@@ -106,7 +106,8 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
         </g>
 
         <g className="storybook-crown" transform={`translate(320 246) scale(${crownScale}) translate(-320 -246)`}>
-          <path className="storybook-crown-shadow" d="M158 286 C192 370 292 391 386 367 C474 345 512 280 494 218 C507 287 448 342 356 356 C265 370 194 341 158 286Z" />
+          <path className="storybook-crown-shadow" d="M150 294 C183 374 278 404 382 377 C476 354 518 287 493 214 C516 284 466 357 376 387 C278 419 183 383 150 294Z" />
+          <path className="storybook-crown-base" d="M166 285 C149 230 181 187 232 181 C250 125 319 103 368 141 C421 135 465 174 470 224 C521 247 514 315 462 340 C432 390 353 401 319 361 C272 392 198 361 199 313 C183 310 171 300 166 285Z" />
           <g className="storybook-inner-branches">
             {innerBranchPaths.map((d) => <path d={d} key={d} />)}
           </g>
@@ -293,26 +294,26 @@ const crownClusterShapes = [
 ] as const
 
 const crownClusters: CrownClusterData[] = [
-  { x: 212, y: 263, scale: 1.04, rotate: -16, shape: 0, tone: 2 },
-  { x: 247, y: 218, scale: 0.92, rotate: 10, shape: 1, tone: 0 },
-  { x: 291, y: 184, scale: 1.04, rotate: -7, shape: 2, tone: 1 },
-  { x: 348, y: 184, scale: 1.08, rotate: 8, shape: 0, tone: 0 },
-  { x: 397, y: 217, scale: 0.98, rotate: -11, shape: 1, tone: 1 },
-  { x: 435, y: 263, scale: 1.02, rotate: 15, shape: 2, tone: 2 },
-  { x: 254, y: 300, scale: 1.02, rotate: 8, shape: 2, tone: 3 },
-  { x: 318, y: 282, scale: 1.2, rotate: -3, shape: 0, tone: 0 },
-  { x: 383, y: 302, scale: 1.04, rotate: -10, shape: 1, tone: 3 },
-  { x: 305, y: 340, scale: 0.88, rotate: 13, shape: 1, tone: 2 },
-  { x: 361, y: 342, scale: 0.86, rotate: -16, shape: 2, tone: 1 },
-  { x: 178, y: 300, scale: 0.72, rotate: 17, shape: 1, tone: 1 },
-  { x: 468, y: 302, scale: 0.74, rotate: -18, shape: 0, tone: 0 },
+  { x: 320, y: 154, scale: 0.88, rotate: -2, shape: 2, tone: 0 },
+  { x: 270, y: 188, scale: 0.92, rotate: -10, shape: 1, tone: 1 },
+  { x: 368, y: 190, scale: 0.94, rotate: 8, shape: 0, tone: 0 },
+  { x: 225, y: 235, scale: 0.96, rotate: -9, shape: 0, tone: 2 },
+  { x: 308, y: 232, scale: 1.12, rotate: 3, shape: 2, tone: 0 },
+  { x: 410, y: 235, scale: 0.96, rotate: 10, shape: 1, tone: 1 },
+  { x: 196, y: 287, scale: 0.78, rotate: 8, shape: 1, tone: 2 },
+  { x: 270, y: 286, scale: 1.02, rotate: 5, shape: 2, tone: 3 },
+  { x: 350, y: 286, scale: 1.08, rotate: -5, shape: 0, tone: 0 },
+  { x: 441, y: 286, scale: 0.8, rotate: -8, shape: 2, tone: 2 },
+  { x: 252, y: 334, scale: 0.78, rotate: 12, shape: 0, tone: 3 },
+  { x: 326, y: 340, scale: 0.92, rotate: -2, shape: 1, tone: 1 },
+  { x: 395, y: 333, scale: 0.78, rotate: -12, shape: 2, tone: 3 },
 ]
 
 function leafPoint(index: number, total: number) {
   const angle = index * 2.39996
-  const radius = Math.sqrt(index / total) * 154
-  const x = 320 + Math.cos(angle) * radius * 1.08
-  const y = 260 + Math.sin(angle) * radius * 0.7
+  const radius = Math.sqrt(index / total) * 134
+  const x = 320 + Math.cos(angle) * radius * 0.98
+  const y = 260 + Math.sin(angle) * radius * 0.68
   return {
     x,
     y,

@@ -278,6 +278,7 @@ svg {
 .storybook-branch.thin { stroke-width: 7; opacity: .68; }
 .storybook-crown { transform-origin: 320px 246px; filter: drop-shadow(0 18px 18px rgba(58, 93, 45, .18)); }
 .storybook-crown-shadow { fill: rgba(47, 84, 45, .18); filter: blur(1px); }
+.storybook-crown-base { fill: url(#storybook-leaf); opacity: .52; stroke: rgba(255,255,255,.18); stroke-width: 1.4; }
 .storybook-inner-branches path { fill: none; stroke: rgba(83, 58, 36, .24); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .storybook-leaf-cluster path { fill: url(#storybook-leaf); stroke: rgba(255,255,255,.28); stroke-width: 1.2; }
 .storybook-leaf-cluster.tone-1 { opacity: .92; filter: hue-rotate(8deg) saturate(.98); }
