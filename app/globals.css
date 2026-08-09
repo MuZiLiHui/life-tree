@@ -349,6 +349,70 @@ svg {
   grid-template-columns: 58px 1fr;
 }
 
+.growth-preview {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fbf7;
+  padding: 10px;
+  margin-top: 10px;
+}
+
+.growth-preview-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  align-items: baseline;
+}
+
+.growth-preview-head span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.growth-preview-head b {
+  color: var(--green);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.growth-preview-head small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.growth-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.growth-preview-grid div {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 7px;
+}
+
+.growth-preview-grid span,
+.growth-preview-grid b {
+  display: block;
+}
+
+.growth-preview-grid span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.growth-preview-grid b {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
 .field-row {
   display: grid;
   grid-template-columns: 72px 1fr;
@@ -705,6 +769,7 @@ svg {
   .score-row { grid-template-columns: 50px 1fr 34px; }
   .metric-row { grid-template-columns: 50px 1fr 40px; }
   .metric-select-row { grid-template-columns: 50px 1fr; }
+  .growth-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .field-row { grid-template-columns: 1fr; gap: 6px; }
   .event-form { grid-template-columns: 1fr; }
 }
