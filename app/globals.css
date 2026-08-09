@@ -252,6 +252,7 @@ svg {
 .storybook-paper-grain { filter: url(#paper-grain); opacity: 1; mix-blend-mode: multiply; pointer-events: none; }
 .storybook-sun { fill: url(#storybook-sun); }
 .storybook-aura { fill: url(#storybook-aura); }
+.storybook-air circle { fill: rgba(255, 250, 218, .8); filter: url(#warm-glow); opacity: .74; }
 .storybook-clouds { fill: rgba(255,255,255,.74); filter: url(#paint-soft); }
 .storybook-mountain.far { fill: #a9c8b2; opacity: .28; }
 .storybook-mountain.near { fill: #8fb99c; opacity: .26; }
@@ -259,12 +260,18 @@ svg {
 .storybook-hill.front { fill: #8fbe70; }
 .storybook-path { fill: rgba(232, 205, 154, .7); stroke: rgba(136, 105, 64, .12); stroke-width: 1; }
 .storybook-meadow-lines path { fill: none; stroke: rgba(246, 255, 225, .5); stroke-width: 3; stroke-linecap: round; opacity: .7; }
+.storybook-ground-details { filter: drop-shadow(0 2px 2px rgba(67, 91, 48, .12)); }
+.storybook-grass-tuft path { fill: none; stroke: rgba(76, 122, 70, .62); stroke-width: 3; stroke-linecap: round; }
+.storybook-ground-flower path { fill: none; stroke: rgba(78, 116, 68, .5); stroke-width: 1.5; stroke-linecap: round; }
+.storybook-ground-flower circle { fill: currentColor; stroke: rgba(255, 253, 244, .82); stroke-width: .8; }
 .storybook-shadow { fill: rgba(75, 103, 56, .18); filter: blur(.6px); }
 .storybook-roots path { fill: none; stroke: #7c694d; stroke-width: 4; stroke-linecap: round; opacity: .8; }
 .storybook-branches { filter: drop-shadow(0 8px 10px rgba(71, 52, 31, .15)); }
 .storybook-trunk { fill: url(#storybook-trunk); stroke: #5c3f2b; stroke-width: 1.6; }
 .storybook-trunk.shadow { fill: #4e3423; opacity: .26; stroke: none; }
 .storybook-bark { fill: none; stroke: rgba(255, 220, 168, .38); stroke-width: 4.5; stroke-linecap: round; }
+.storybook-bark.soft { stroke: rgba(255, 236, 196, .25); stroke-width: 3; }
+.storybook-bark.dark { stroke: rgba(62, 40, 25, .22); stroke-width: 3.2; }
 .storybook-branch { fill: none; stroke: #6e4b32; stroke-linecap: round; stroke-linejoin: round; }
 .storybook-branch.thick { stroke-width: 13; }
 .storybook-branch.mid { stroke-width: 9; opacity: .88; }
@@ -283,12 +290,14 @@ svg {
 .storybook-fruit circle { fill: #d8a642; stroke: #8a6327; stroke-width: 1.2; }
 .storybook-fruit path { fill: none; stroke: #6c4b2e; stroke-width: 1.3; stroke-linecap: round; }
 .storybook-lights { fill: rgba(255, 246, 183, .86); filter: url(#warm-glow); animation: light-drift 5s ease-in-out infinite; }
+.storybook-season-drift { fill: rgba(239, 213, 138, .74); filter: drop-shadow(0 2px 2px rgba(91, 74, 45, .08)); animation: season-drift 8s ease-in-out infinite; }
 .storybook-bird { fill: #3e6f87; opacity: .9; }
 .growing .storybook-crown { animation: grow-pop .72s ease-out; }
 
 @keyframes aura-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 @keyframes grow-pop { 0% { transform: scale(.98); } 55% { transform: scale(1.025); } 100% { transform: scale(1); } }
 @keyframes light-drift { 0%,100% { transform: translateY(0); opacity: .72; } 50% { transform: translateY(-5px); opacity: 1; } }
+@keyframes season-drift { 0%,100% { transform: translateY(0); opacity: .68; } 50% { transform: translateY(7px); opacity: .92; } }
 
 .stats-grid {
   display: grid;

@@ -65,6 +65,9 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
         <rect className="storybook-paper-grain" x="0" y="0" width="640" height="560" rx="28" />
         <circle className="storybook-sun" cx="500" cy="108" r="84" />
         <circle className="storybook-aura" cx="320" cy="252" r="210" />
+        <g className="storybook-air">
+          {airMotes.map((mote) => <circle cx={mote.x} cy={mote.y} r={mote.r} key={`${mote.x}-${mote.y}`} />)}
+        </g>
         <g className="storybook-clouds">
           <Cloud x={116} y={102} scale={0.82} />
           <Cloud x={472} y={172} scale={0.62} />
@@ -77,6 +80,13 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
         <g className="storybook-meadow-lines">
           {meadowStrokes.map((stroke) => <path d={stroke} key={stroke} />)}
         </g>
+        <g className="storybook-ground-details">
+          {grassTufts.map((tuft) => <GrassTuft x={tuft.x} y={tuft.y} scale={tuft.scale} key={`${tuft.x}-${tuft.y}`} />)}
+          {Array.from({ length: Math.min(flowerCount + 4, 16) }).map((_, index) => {
+            const point = groundFlowerPoint(index)
+            return <GroundFlower x={point.x} y={point.y} color={palette.accent} key={index} />
+          })}
+        </g>
         <ellipse className="storybook-shadow" cx="320" cy="502" rx="210" ry="28" />
 
         <g className="storybook-roots" style={{ opacity: rootOpacity }}>
@@ -87,6 +97,8 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
           <path className="storybook-trunk shadow" d="M284 500 C294 430 300 372 307 322 C313 275 318 238 309 204 C329 232 343 274 349 322 C358 392 360 442 372 500 Z" />
           <path className="storybook-trunk" d="M290 500 C300 430 305 372 313 322 C319 275 322 238 316 207 C332 231 346 274 352 322 C362 392 364 442 376 500 Z" />
           <path className="storybook-bark" d="M319 480 C321 410 325 346 331 290 C334 258 329 231 321 214" />
+          <path className="storybook-bark soft" d="M303 462 C310 420 309 379 316 338 C320 312 320 281 315 252" />
+          <path className="storybook-bark dark" d="M352 480 C344 433 345 389 340 340 C337 306 332 260 320 220" />
           <path className="storybook-branch thick" d="M326 344 C283 316 250 281 216 238" />
           <path className="storybook-branch thick" d="M338 330 C386 304 424 264 462 214" />
           <path className="storybook-branch mid" d="M327 304 C318 264 307 232 286 192" />
@@ -123,9 +135,34 @@ export function LifeTreeScene({ renderData, isGrowing }: { renderData: TreeRende
           })}
         </g>
 
+        <g className="storybook-season-drift">
+          {seasonDrift.map((item) => <ellipse cx={item.x} cy={item.y} rx={item.rx} ry={item.ry} transform={`rotate(${item.rotate} ${item.x} ${item.y})`} key={`${item.x}-${item.y}`} />)}
+        </g>
+
         {(elements?.birds ?? 0) > 0 && <path className="storybook-bird" d="M470 154 c10 -12 25 -9 31 2 c-13 -4 -22 2 -31 12 c-8 -10 -18 -16 -31 -12 c7 -12 22 -13 31 -2z" />}
       </svg>
     </div>
+  )
+}
+
+function GrassTuft({ x, y, scale }: { x: number; y: number; scale: number }) {
+  return (
+    <g className="storybook-grass-tuft" transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d="M0 0 C-6 -14 -4 -24 2 -34" />
+      <path d="M5 0 C7 -16 13 -24 24 -30" />
+      <path d="M-4 0 C-16 -10 -22 -17 -27 -28" />
+    </g>
+  )
+}
+
+function GroundFlower({ x, y, color }: { x: number; y: number; color: string }) {
+  return (
+    <g className="storybook-ground-flower" transform={`translate(${x} ${y})`} style={{ color }}>
+      <path d="M0 8 C1 0 1 -6 0 -12" />
+      <circle cx="0" cy="-14" r="3" />
+      <circle cx="4" cy="-11" r="2.5" />
+      <circle cx="-4" cy="-11" r="2.5" />
+    </g>
   )
 }
 
@@ -183,6 +220,32 @@ const leafVeins = [
   "M412 237 C383 262 360 293 347 330",
 ]
 
+const airMotes = [
+  { x: 102, y: 172, r: 1.6 },
+  { x: 152, y: 246, r: 1.2 },
+  { x: 218, y: 124, r: 1.5 },
+  { x: 432, y: 118, r: 1.2 },
+  { x: 516, y: 238, r: 1.7 },
+  { x: 555, y: 324, r: 1.1 },
+  { x: 86, y: 326, r: 1.3 },
+]
+
+const grassTufts = [
+  { x: 74, y: 531, scale: 0.78 },
+  { x: 126, y: 515, scale: 0.62 },
+  { x: 190, y: 543, scale: 0.7 },
+  { x: 452, y: 531, scale: 0.72 },
+  { x: 520, y: 517, scale: 0.64 },
+  { x: 586, y: 542, scale: 0.76 },
+]
+
+const seasonDrift = [
+  { x: 176, y: 210, rx: 4.8, ry: 2.1, rotate: -24 },
+  { x: 482, y: 255, rx: 4.2, ry: 1.9, rotate: 28 },
+  { x: 217, y: 383, rx: 4.6, ry: 2, rotate: 18 },
+  { x: 431, y: 399, rx: 4, ry: 1.8, rotate: -18 },
+]
+
 const crownBlobs = [
   { d: "M0 -74 C48 -86 98 -52 105 -4 C114 53 55 83 3 75 C-51 67 -101 38 -100 -12 C-99 -58 -47 -80 0 -74Z", transform: "translate(248 264) scale(1.08) rotate(-10)" },
   { d: "M-4 -72 C48 -78 92 -40 98 8 C104 58 44 85 -8 76 C-63 67 -94 29 -88 -16 C-82 -57 -50 -68 -4 -72Z", transform: "translate(318 216) scale(1.18) rotate(4)" },
@@ -223,6 +286,16 @@ function lightPoint(index: number, total: number) {
   }
 }
 
+function groundFlowerPoint(index: number) {
+  const leftSide = index % 2 === 0
+  const base = leftSide ? 74 : 462
+  const spread = (index * 37) % 118
+  return {
+    x: base + spread,
+    y: 512 + ((index * 19) % 34),
+  }
+}
+
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value))
 }
@@ -235,6 +308,7 @@ function seasonPalette(season: TreeRenderData["tree"]["season"]) {
     leafLight: string
     leafMid: string
     leafDark: string
+    accent: string
   }> = {
     SPRING: {
       skyTop: "#c5e8eb",
@@ -243,6 +317,7 @@ function seasonPalette(season: TreeRenderData["tree"]["season"]) {
       leafLight: "#e7efaa",
       leafMid: "#a6cd75",
       leafDark: "#5f9658",
+      accent: "#e9959f",
     },
     SUMMER: {
       skyTop: "#bfe3ee",
@@ -251,6 +326,7 @@ function seasonPalette(season: TreeRenderData["tree"]["season"]) {
       leafLight: "#d7eaa5",
       leafMid: "#8fc46f",
       leafDark: "#4f8d58",
+      accent: "#f0c86f",
     },
     AUTUMN: {
       skyTop: "#d6dfd8",
@@ -259,6 +335,7 @@ function seasonPalette(season: TreeRenderData["tree"]["season"]) {
       leafLight: "#efd58a",
       leafMid: "#cf9950",
       leafDark: "#7f7e4b",
+      accent: "#d88655",
     },
     WINTER: {
       skyTop: "#cbdfe6",
@@ -267,6 +344,7 @@ function seasonPalette(season: TreeRenderData["tree"]["season"]) {
       leafLight: "#dfe9d4",
       leafMid: "#9eb8a0",
       leafDark: "#5d7d70",
+      accent: "#d6e4ee",
     },
   }
 
