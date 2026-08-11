@@ -116,3 +116,4 @@ Use `npx prisma migrate deploy` for normal upgrades. Do not run `prisma migrate 
 The app currently uses a fixed demo user ID while the product remains single-user. The next step is adding authentication and replacing the fixed user ID in `lib/life-tree/tree-service.ts` with the logged-in user.
 
 Prisma is pinned to 6.x. If the local installation was previously upgraded to Prisma 7, run `npm install` again before applying migrations.
+# life-tree
